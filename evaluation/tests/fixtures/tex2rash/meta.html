@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" prefix="schema: http://schema.org/ prism: http://prismstandard.org/namespaces/basic/2.0/ writ: urn:writ:">
+<head>
+<meta charset="UTF-8"/>
+<title>Meta Commands</title>
+<meta about="#author_1" name="dc.creator" content="Dee Meta"/>
+<link about="#author_1" property="schema:affiliation" href="#aff_1"/>
+<meta about="#aff_1" typeof="schema:Organization" property="schema:name" content="Dept, Org"/>
+<meta property="writ:meta.journal" content="Journal of Meta"/>
+<meta property="prism:keyword" content="kw one"/>
+<meta property="prism:keyword" content="kw two"/>
+<meta property="writ:meta.DOI" content="10.1/xyz"/>
+<meta property="writ:meta.received" content="Original|1|January|2024"/>
+<meta property="writ:meta.boxedtext" content="Key points|First: it’s “good” – Org."/>
+<meta property="writ:meta.keywords-abbreviations" content="ABC, DEF"/>
+<meta property="writ:style" content="meta"/>
+</head>
+<body>
+<section role="doc-abstract"><h1>Abstract</h1><p>An abstract given as a macro.</p></section>
+<section id="sec-body"><h1>Body</h1>
+<p>Author-year: <a href="#smith99">Smith et al. (1999)</a> and (<a href="#smith99">Smith et al., 1999</a>; <a href="#jones01">Jones, 2001</a>).</p>
+<aside class="boxtext"><p class="box-title">Box Title</p><p>Box intro.</p><h2 class="box-h">Inside</h2><p>Box body.</p></aside>
+<figure id="" class="sideways"><figcaption>Sideways</figcaption><table><tr><th>H1</th><th>H2</th></tr><tr><td>a</td><td>b</td></tr></table></figure>
+<aside class="biography"><div class="ph" style="width:40pt;height:50pt"></div><p><strong>Dee Meta.</strong>Writes things.</p></aside>
+<section role="doc-bibliography"><h1>References</h1><ul><li id="smith99" role="doc-biblioentry"><p>J. Smith. A paper. 1999.</p></li><li id="jones01" role="doc-biblioentry"><p>K. Jones. Another. 2001.</p></li></ul></section>
+</section>
+</body>
+</html>

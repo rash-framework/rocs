@@ -1,0 +1,47 @@
+\documentclass{oup}
+\begin{document}
+\journaltitle{Journal of Meta}
+\DOI{10.1/xyz}
+\received[Original]{1}{January}{2024}
+\boxedtext{Key points}{First: it's ``good'' -- \orgname{Org}.}
+\title[Short]{Meta Commands}
+\author[1]{Dee Meta}
+\address[1]{\orgdiv{Dept}, \orgname{Org}}
+\maketitle
+
+\abstract{An abstract given as a macro.}
+
+\keywords[Abbreviations]{ABC, DEF}
+\keywords{kw one \sep kw two}
+
+\section{Body}
+Author-year: \citet{smith99} and \citep{smith99,jones01}.
+
+\begin{boxtext}[Box Title]
+Box intro.
+
+\section{Inside}
+Box body.
+\end{boxtext}
+
+\begin{sidewaystable}
+\caption{Sideways}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lp{2cm}}
+\toprule
+H1 & H2 \\
+\midrule
+a & b \\
+\botrule
+\end{tabular*}
+\end{sidewaystable}
+
+\begin{biography}{\rule{40pt}{50pt}}{\author{Dee Meta.} Writes   things.}
+\end{biography}
+
+\begin{thebibliography}{2}
+\bibitem[Smith et al.(1999)Smith]{smith99}
+J. Smith. \newblock A paper. 1999.
+\bibitem[Jones(2001)]{jones01}
+K. Jones. \newblock Another. 2001.
+\end{thebibliography}
+\end{document}

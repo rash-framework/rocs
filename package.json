@@ -1,0 +1,54 @@
+{
+  "name": "rocs",
+  "version": "0.1.0",
+  "description": "Compiles RASH (semantic scholarly HTML) to LaTeX; PDF, DOCX and XML targets to follow.",
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": "./engine/src/index.ts",
+    "./pdf": "./renderer/index.ts"
+  },
+  "bin": {
+    "rash2tex": "./engine/cli.ts"
+  },
+  "files": [
+    "engine/src",
+    "engine/cli.ts",
+    "renderer"
+  ],
+  "scripts": {
+    "test": "make test",
+    "typecheck": "make typecheck"
+  },
+  "dependencies": {
+    "linkedom": "0.18.14",
+    "xslt-processor": "5.1.3"
+  },
+  "peerDependencies": {
+    "katex": "0.19.1",
+    "pagedjs": "0.4.3",
+    "puppeteer-core": "25.18.1"
+  },
+  "peerDependenciesMeta": {
+    "katex": { "optional": true },
+    "pagedjs": { "optional": true },
+    "puppeteer-core": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@writeditor/styles": "link:../styles",
+    "katex": "0.19.1",
+    "pagedjs": "0.4.3",
+    "puppeteer-core": "25.18.1",
+    "typescript": "7.0.2"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "core-js",
+      "es5-ext"
+    ]
+  }
+}

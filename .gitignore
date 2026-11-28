@@ -1,3 +1,12 @@
-update-rocs.libraries.sh
 *.pyc
+__pycache__/
 dasplab_log.txt
+node_modules/
+*.tsbuildinfo
+out/
+.venv/
+.pytest_cache/
+data/corpus/
+data/classes/*
+tests/chr-sample.html
+update-rocs.libraries.sh

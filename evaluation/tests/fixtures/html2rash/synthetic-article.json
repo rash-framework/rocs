@@ -1,0 +1,37 @@
+{
+ "merge": true,
+ "refs": [
+  {
+   "key": "bib.bib1",
+   "label": "[1]",
+   "text": "A. Author. Title. doi:10.1234/abc.def).",
+   "doi": "10.1234/abc.def"
+  },
+  {
+   "key": "bib.bib2",
+   "label": "[2]",
+   "text": "B. Author. link.",
+   "doi": "10.5555/xyz",
+   "url": "https://doi.org/10.5555/xyz"
+  },
+  {
+   "key": "",
+   "label": "",
+   "text": "No key, no label."
+  }
+ ],
+ "flags": [
+  "latexml-errors:1",
+  "drawings-dropped:2"
+ ],
+ "missing": [],
+ "stats": {
+  "words": 107,
+  "sections": 6,
+  "figures": 4,
+  "tables": 4,
+  "math": 6,
+  "notes": 1,
+  "refs": 3
+ }
+}

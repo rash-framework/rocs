@@ -1,0 +1,66 @@
+{
+ "merge": true,
+ "refs": [
+  {
+   "key": "bib.bib7",
+   "label": "Bray (2017)",
+   "text": "T. Bray The JavaScript Object Notation (JSON) Data Interchange Format. Request for Comments Technical Report RFC 8259, Internet Engineering Task Force. Note: Num Pages: 16 External Links: Link, Document",
+   "url": "https://datatracker.ietf.org/doc/rfc8259"
+  },
+  {
+   "key": "bib.bib8",
+   "label": "Delmas-Glass and Sanderson (2020)",
+   "text": "E. Delmas-Glass and R. Sanderson Fostering a community of PHAROS scholars through the adoption of open standards. Art Libraries Journal 45 (1), pp. 19–23 (en). External Links: ISSN 0307-4722, 2059-7525, Link, Document",
+   "url": "https://www.cambridge.org/core/journals/art-libraries-journal/article/abs/fostering-a-community-of-pharos-scholars-through-the-adoption-of-open-standards/836554F24963C7B430DE3016E51FA8DA"
+  },
+  {
+   "key": "bib.bib1",
+   "label": "Ikkala et al. (2021)",
+   "text": "E. Ikkala, E. Hyvönen, H. Rantala, and M. Koho Sampo-ui: a full stack javascript framework for developing semantic portal user interfaces. Semantic Web 13 (1), pp. 69–84. External Links: Document, Link",
+   "doi": "10.3233/SW-210428",
+   "url": "https://dx.doi.org/10.3233/SW-210428"
+  },
+  {
+   "key": "bib.bib5",
+   "label": "Kellogg et al. (2020)",
+   "text": "G. Kellogg, P. Champin, and D. Longley JSON-LD 1.1 – A JSON-based Serialization for Linked Data. (en)."
+  },
+  {
+   "key": "bib.bib2",
+   "label": "Oldman and Tanase (2018)",
+   "text": "D. Oldman and D. Tanase Reshaping the Knowledge Graph by Connecting Researchers, Data and Practices in ResearchSpace. In The Semantic Web – ISWC 2018, D. Vrandečić, K. Bontcheva, M. C. Suárez-Figueroa, V. Presutti, I. Celino, M. Sabou, L. Kaffee, and E. Simperl (Eds.), Vol. 11137, pp. 325–340 (en). External Links: ISBN 978-3-030-00667-9 978-3-030-00668-6, Link, Document",
+   "doi": "10.1007/978-3-030-00668-6_20",
+   "url": "https://link.springer.com/10.1007/978-3-030-00668-6_20"
+  },
+  {
+   "key": "bib.bib6",
+   "label": "Pezoa et al. (2016)",
+   "text": "F. Pezoa, J. L. Reutter, F. Suarez, M. Ugarte, and D. Vrgoč Foundations of JSON Schema. In Proceedings of the 25th International Conference on World Wide Web, WWW ’16, Republic and Canton of Geneva, CHE, pp. 263–273. External Links: ISBN 978-1-4503-4143-1, Link, Document",
+   "doi": "10.1145/2872427.2883029",
+   "url": "https://dl.acm.org/doi/10.1145/2872427.2883029"
+  },
+  {
+   "key": "bib.bib4",
+   "label": "Raemy et al. (2023)",
+   "text": "J. A. Raemy, T. Gray, A. Collinson, and K. R. Page Enabling Participatory Data Perspectives for Image Archives through a Linked Art Workflow. External Links: Link, Document",
+   "url": "https://zenodo.org/records/8228497"
+  },
+  {
+   "key": "bib.bib3",
+   "label": "Sanderson (2024)",
+   "text": "R. Sanderson Implementing Linked Art in a Multi-Modal Database for Cross-Collection Discovery. Open Library of Humanities 10 (2) (eng). External Links: ISSN 2056-6700, Link, Document",
+   "url": "https://olh.openlibhums.org/article/id/15407/"
+  }
+ ],
+ "flags": [],
+ "missing": [],
+ "stats": {
+  "words": 1081,
+  "sections": 5,
+  "figures": 1,
+  "tables": 0,
+  "math": 0,
+  "notes": 4,
+  "refs": 8
+ }
+}

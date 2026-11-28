@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" prefix="schema: http://schema.org/ prism: http://prismstandard.org/namespaces/basic/2.0/ writ: urn:writ:">
+<head>
+<meta charset="UTF-8"/>
+<title>A Synthetic Paper</title>
+<meta about="#author_1" name="dc.creator" content="Alice Doe"/>
+<meta about="#author_1" property="schema:email" content="{alice, bob}@example.org"/>
+<link about="#author_1" property="schema:affiliation" href="#aff_1"/>
+<meta about="#author_2" name="dc.creator" content="Bob Roe"/>
+<link about="#author_2" property="schema:affiliation" href="#aff_1"/>
+<meta about="#aff_1" typeof="schema:Organization" property="schema:name" content="Dept. of Things"/>
+<meta about="#author_3" name="dc.creator" content="Carol Poe"/>
+<link about="#author_3" property="schema:affiliation" href="#aff_2"/>
+<meta about="#aff_2" typeof="schema:Organization" property="schema:name" content="Other Lab"/>
+<meta property="prism:keyword" content="alpha"/>
+<meta property="prism:keyword" content="beta gamma"/>
+<meta property="prism:keyword" content="delta"/>
+<meta property="writ:style" content="and"/>
+<meta property="writ:cite" content="Cite as: Someone et al. 50\% done."/>
+</head>
+<body>
+<section role="doc-abstract"><h1>Abstract</h1><p>We study “things” — and it’s fine – see <a href="#knuth84">[1]</a>.</p><p>Second abstract paragraph.</p></section>
+<section id="sec-intro"><h1>Introduction</h1>
+<p style="text-indent:0">Some text with a footnote<a href="#fn-1">1</a> and Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Ut purus elit, vestibulum ut, placerat ac, adipiscing vitae, felis. Curabitur dictum gravida mauris. Nam arcu libero, nonummy eget, consectetuer id, vulputate a, magna. Donec vehicula augue eu neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris ut leo. Cras viverra metus rhoncus sem. Nulla et lectus vestibulum urna fringilla ultrices. Phasellus eu tellus sit amet tortor gravida placerat. Integer sapien est, iaculis in, pretium quis, viverra ac, nunc. Praesent eget sem vel leo ultrices bibendum. Aenean faucibus. Morbi dolor nulla, malesuada eu, pulvinar at, mollis ac, nulla. Curabitur auctor semper nulla. Donec varius orci eget risus. Duis nibh mi, congue eu, accumsan eleifend, sagittis quis, diam. Duis eget orci sit amet orci dignissim rutrum.. See <a href="#sec-method">Section 2</a>, <a href="#fig-one">Figure 1</a>, <a href="#tab-one">Table 1</a> and Eq. <a href="#eq-e">1.1</a>. Cite <a href="#knuth84">[1]</a>, <a href="#lamport94">[2]</a> and <a href="#knuth84">[1]</a>. Inline <span role="math">a^2+b^2</span>, sup <sup>th</sup>, $5, <code>\begin{x}</code>, <a href="https://x.org">the \emph{site}</a>, <em>switched <span class="latex">L<sup>a</sup>T<sub>e</sub>X</span></em> and <span class="latex">T<sub>e</sub>X</span> … 50% off _x. A list straight after text:</p>
+<ul class="tight"><li><p>First <em>one</em></p></li><li><p>Second with nested</p><ol style="list-style-type:lower-roman"><li><p>inner a</p></li><li><p>inner b</p></li></ol></li></ul>
+<ol style="list-style-type:lower-alpha"><li><p>Lettered</p></li><li><p>Item with listing</p><pre class="lst">[language=C]
+int main() {}</pre></li></ol>
+<section id="sec-details"><h1>Details</h1>
+<blockquote><p>Quoted text.</p></blockquote>
+<p style="text-align:center">Centered one.</p><p style="text-align:center">Centered two.</p>
+<pre>  verbatim \section{no}
+    keep indent</pre>
+<div class="display_formula" id="eq-e"><span role="math">E = mc^2</span></div>
+<div class="display_formula" id="eq-1"><span role="math">x = y</span></div>
+<div class="display_formula" id="eq-al"><span role="math">\begin{aligned} a &amp;= b \\ c &amp;= d \end{aligned}</span></div>
+<p><span role="math">z = 1</span></p>
+<div class="display_formula"><span role="math">w = 2</span></div>
+<section id="unnumbered"><h1>Unnumbered</h1>
+<p>Text.</p>
+</section>
+</section>
+</section>
+<section id="sec-method"><h1>Method</h1>
+<figure id="fig-one"><p><img src="fig.png" style="width:50%" alt="A figure."/></p><figcaption>A figure.</figcaption></figure>
+<figure id="fig-two" class="wide"><div class="ph" style="width:120pt;height:40pt"></div><figcaption>A placeholder</figcaption></figure>
+<figure id=""><p><img src="missing" style="width:calc(100% - 10pt)" alt="Calc width"/></p><figcaption>Calc width</figcaption></figure>
+<figure id="tab-one"><figcaption>A table</figcaption><table><tr><th colspan="2" style="text-align:center">Head</th><th style="text-align:center">R</th></tr><tr><th>A</th><th style="text-align:center">B</th><th style="text-align:right">C</th></tr><tr><td>1</td><td style="text-align:center">2</td><td style="text-align:right">3</td></tr><tr><td>4</td><td style="text-align:center"><strong>5</strong></td><td style="text-align:right">6</td></tr></table><div class="tablenotes"><p>aFirst note.</p><p>Second note.</p></div></figure>
+<div class="thm thm-theorem thm-one"><p><span class="thm-name">Theorem 1</span> <span class="thm-sub">(Main)</span> Every thing holds.</p></div>
+<div class="thm thm-proposition thm-one"><p><span class="thm-name">Proposition 2</span> A proposition.</p></div>
+<div class="thm thm-definition thm-two"><p><span class="thm-name">Definition 1</span> A definition.</p></div>
+<div class="proof"><p><em class="proof-name">Proof of it</em> Trivial.<span class="qed"></span></p></div>
+<div class="proof"><p><em class="proof-name">Proof</em> Also trivial.<span class="qed"></span></p></div>
+<table class="plain"><tr><td>x</td><td>y</td></tr><tr><td>z</td><td>w</td></tr></table>
+<figure class="algorithm" id="alg-a"><figcaption>Alg</figcaption><div class="algorithmic"><p class="alg-line" style="margin-left:0em"><strong>Require:</strong> <span role="math">n</span></p><p class="alg-line" style="margin-left:0em"><strong>Ensure:</strong> <span role="math">m</span></p><p class="alg-line" style="margin-left:0em"><span class="alg-n">1:</span> <span role="math">x \gets 0</span></p><p class="alg-line" style="margin-left:0em"><span class="alg-n">2:</span> <strong>if</strong> <span role="math">x &lt; n</span> <strong>then</strong></p><p class="alg-line" style="margin-left:1.5em"><span class="alg-n">3:</span> inc</p><p class="alg-line" style="margin-left:0em"><span class="alg-n">4:</span> <strong>else</strong></p><p class="alg-line" style="margin-left:1.5em"><span class="alg-n">5:</span> dec</p><p class="alg-line" style="margin-left:0em"><span class="alg-n">6:</span> <strong>end if</strong></p><p class="alg-line" style="margin-left:0em"><span class="alg-n">7:</span> <strong>while</strong> true <strong>do</strong></p><p class="alg-line" style="margin-left:1.5em"><span class="alg-n">8:</span> <strong>for</strong> <span role="math">i</span> <strong>do</strong></p><p class="alg-line" style="margin-left:3em"><span class="alg-n">9:</span> loop</p><p class="alg-line" style="margin-left:1.5em"><span class="alg-n">10:</span> <strong>end for</strong></p><p class="alg-line" style="margin-left:0em"><span class="alg-n">11:</span> <strong>end while</strong></p></div></figure>
+<section id="sec-a-paragraph"><h1>A paragraph</h1>
+<p>text.</p>
+</section>
+</section>
+<section id="acknowledgments" role="doc-acknowledgements"><h1>Acknowledgments</h1>
+<p>Thanks.</p>
+</section>
+<section role="doc-bibliography"><h1>References</h1><ul><li id="knuth84" role="doc-biblioentry"><p>Donald E. Knuth. The {tex}book: A manual. <em></em>, 1984.</p></li><li id="lamport94" role="doc-biblioentry"><p>Leslie Lamport, Jane Doe, and Richard Roe. Latex: A document preparation system. In <em>Proc. of Things</em>, pages 1–10. ACM, 1994.</p></li></ul></section>
+<section id="sec-extra" role="doc-appendix"><h1>Extra</h1>
+<p>Appendix text with <a href="#lamport94">[2]</a>.</p>
+</section>
+<section role="doc-endnotes"><h1>Notes</h1><ol><li id="fn-1" role="doc-endnote"><p>A note with <strong>bold</strong> and <a href="https://example.org">https://example.org</a>.</p></li></ol></section>
+</body>
+</html>

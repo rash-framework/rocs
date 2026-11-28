@@ -1,0 +1,187 @@
+\documentclass{article}
+\usepackage{lipsum} % a comment
+\title[Short]{A \textbf{Synthetic} Paper\thanks{\textit{Cite as}: Someone et al. 50\% done.}}
+\author{
+  Alice Doe, Bob Roe \\
+  Dept. of Things \\
+  \texttt{\{alice, bob\}@example.org} \\
+  \And
+  Carol Poe \\
+  Other Lab \\
+}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study ``things'' --- and it's fine -- see \cite{knuth84}.
+
+Second abstract paragraph.
+\end{abstract}
+
+\keywords{alpha \and beta gamma \and delta}
+
+\section{Introduction}
+\label{sec:intro}
+\noindent Some text with a footnote\footnote{A note with \textbf{bold} and \url{https://example.org}.} and \lipsum[1].
+See Section~\ref{sec:method}, Figure \ref{fig:one}, Table \ref{tab:one} and Eq.~\ref{eq:e}. Cite \cite{knuth84,lamport94} and \citep{knuth84}.
+Inline $a^2+b^2$, sup $^{th}$, \$5, \verb|\begin{x}|, \href{https://x.org}{the \emph{site}}, {\em switched \LaTeX} and \TeX{} \dots\ 50\%~off \_x.
+A list straight after text:
+\begin{itemize}
+\item First \textit{one}
+\item Second with nested
+  \begin{enumerate}[i.]
+  \item inner a
+  \item inner b
+  \end{enumerate}
+\end{itemize}
+
+\begin{enumerate}[a.]
+\item[x] Lettered
+\item Item with listing
+\begin{lstlisting}[language=C]
+int main() {}
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Details}
+\medskip
+\vspace{2pt}
+\begin{quote}
+Quoted   text.
+\end{quote}
+
+\begin{center}
+Centered one.
+
+Centered two.
+\end{center}
+
+\begin{verbatim}
+  verbatim \section{no}
+    keep indent
+\end{verbatim}
+
+\begin{equation}
+E = mc^2 \label{eq:e}
+\end{equation}
+
+\begin{equation}
+x = y
+\end{equation}
+
+\begin{align}
+a &= b \label{eq:al} \\
+c &= d \nonumber
+\end{align}
+
+\begin{math}
+ z = 1
+\end{math}
+
+\begin{displaymath}
+ w = 2
+\end{displaymath}
+
+\subsubsection*{Unnumbered}
+Text.
+
+\section{Method}
+\label{sec:method}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth]{fig}
+\caption{A figure. \label{fig:one}}
+\end{figure}
+
+\begin{figure*}
+\fbox{\rule{120pt}{40pt}}
+\caption{A placeholder}
+\label{fig:two}
+\end{figure*}
+
+\begin{figure}
+\includegraphics[width=\textwidth - 10pt]{missing}
+\caption{Calc width}
+\end{figure}
+
+\begin{table}
+\caption{A table}
+\label{tab:one}
+\begin{tabular}{@{}lcr@{}}
+\toprule
+\multicolumn{2}{c}{Head} & R \\
+\cmidrule(r){1-2}
+A & B & C \\
+\midrule
+1 & 2 & 3 \\
+4 & \textbf{5} & 6 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item[a] First note.
+\item Second note.
+\end{tablenotes}
+\end{table}
+
+\begin{theorem}[Main]
+Every thing holds.
+\end{theorem}
+
+\begin{proposition}
+A proposition.
+\end{proposition}
+
+\begin{definition}
+A definition.
+\end{definition}
+
+\begin{proof}[Proof of it]
+Trivial.
+\end{proof}
+
+\begin{proof}
+Also trivial.
+\end{proof}
+
+\begin{tabular}{ll}
+\hline
+x & y \\
+z & w \\
+\hline
+\end{tabular}
+
+\begin{algorithm}
+\caption{Alg}
+\label{alg:a}
+\begin{algorithmic}
+\Require $n$
+\Ensure $m$
+\State $x \gets 0$
+\If{$x < n$}
+\State inc
+\Else
+\State dec
+\EndIf
+\While{true}
+\For{$i$}
+\State loop
+\EndFor
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{A paragraph} text.
+
+\section*{Acknowledgments}
+Thanks.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\appendix
+
+\section{Extra}
+Appendix text with \cite{lamport94}.
+
+\end{document}

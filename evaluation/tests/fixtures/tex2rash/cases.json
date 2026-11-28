@@ -1,0 +1,6 @@
+{
+  "and": {},
+  "bracket": {"authors": "bracket", "frontAfterBegin": true, "fields": {"year": "copyrightyear", "clause": "copyrightclause", "conference": "conference"}},
+  "meta": {"authors": "bracket", "frontAfterBegin": true, "fields": {"journal": "journaltitle"}, "frontCommands": ["title", "address", "author", "journaltitle"],
+           "metaCommands": {"DOI": 1, "received": 3, "boxedtext": 2}}
+}

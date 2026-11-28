@@ -1,0 +1,21 @@
+{
+ "merge": false,
+ "refs": [],
+ "flags": [
+  "panels-dropped:1",
+  "references-not-in-html"
+ ],
+ "missing": [
+  "smith2020",
+  "jones 2021"
+ ],
+ "stats": {
+  "words": 25,
+  "sections": 2,
+  "figures": 1,
+  "tables": 0,
+  "math": 0,
+  "notes": 0,
+  "refs": 0
+ }
+}

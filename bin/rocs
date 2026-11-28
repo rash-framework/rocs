@@ -1,0 +1,4 @@
+#!/bin/sh
+# the CLI from this checkout: bin/rocs convert paper.html (run `make setup` once)
+R=$(cd "$(dirname "$0")/.." && pwd)
+exec "$R/.venv/bin/python" -m rocs "$@"

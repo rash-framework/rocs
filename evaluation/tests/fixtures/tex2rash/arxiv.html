@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" prefix="schema: http://schema.org/ prism: http://prismstandard.org/namespaces/basic/2.0/ writ: urn:writ:">
+<head>
+<meta charset="UTF-8"/>
+<title>A template for PRIME AI Style</title>
+<meta about="#author_1" name="dc.creator" content="Author1"/>
+<meta about="#author_1" property="schema:email" content="{Author1, Author2}email@email"/>
+<link about="#author_1" property="schema:affiliation" href="#aff_1"/>
+<meta about="#author_2" name="dc.creator" content="Author2"/>
+<link about="#author_2" property="schema:affiliation" href="#aff_1"/>
+<meta about="#aff_1" typeof="schema:Organization" property="schema:name" content="Affiliation&#10;Univ&#10;City"/>
+<meta about="#author_3" name="dc.creator" content="Author3"/>
+<meta about="#author_3" property="schema:email" content="email@email"/>
+<link about="#author_3" property="schema:affiliation" href="#aff_2"/>
+<meta about="#aff_2" typeof="schema:Organization" property="schema:name" content="Affiliation&#10;Univ&#10;City"/>
+<meta property="prism:keyword" content="First keyword"/>
+<meta property="prism:keyword" content="Second keyword"/>
+<meta property="prism:keyword" content="More"/>
+<meta property="writ:style" content="arxiv"/>
+<meta property="writ:cite" content="Citation: Authors. Title. Pages.... DOI:000000/11111."/>
+</head>
+<body>
+<section role="doc-abstract"><h1>Abstract</h1><p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Ut purus elit, vestibulum ut, placerat ac, adipiscing vitae, felis. Curabitur dictum gravida mauris. Nam arcu libero, nonummy eget, consectetuer id, vulputate a, magna. Donec vehicula augue eu neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris ut leo. Cras viverra metus rhoncus sem. Nulla et lectus vestibulum urna fringilla ultrices. Phasellus eu tellus sit amet tortor gravida placerat. Integer sapien est, iaculis in, pretium quis, viverra ac, nunc. Praesent eget sem vel leo ultrices bibendum. Aenean faucibus. Morbi dolor nulla, malesuada eu, pulvinar at, mollis ac, nulla. Curabitur auctor semper nulla. Donec varius orci eget risus. Duis nibh mi, congue eu, accumsan eleifend, sagittis quis, diam. Duis eget orci sit amet orci dignissim rutrum.</p></section>
+<section id="sec-introduction"><h1>Introduction</h1>
+<p>Nam dui ligula, fringilla a, euismod sodales, sollicitudin vel, wisi. Morbi auctor lorem non justo. Nam lacus libero, pretium at, lobortis vitae, ultricies et, tellus. Donec aliquet, tortor sed accumsan bibendum, erat ligula aliquet magna, vitae ornare odio metus a mi. Morbi ac orci et nisl hendrerit mollis. Suspendisse ut massa. Cras nec ante. Pellentesque a nulla. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Aliquam tincidunt urna. Nulla ullamcorper vestibulum turpis. Pellentesque cursus luctus mauris. Nulla malesuada porttitor diam. Donec felis erat, congue non, volutpat at, tincidunt tristique, libero. Vivamus viverra fermentum felis. Donec nonummy pellentesque ante. Phasellus adipiscing semper elit. Proin fermentum massa ac quam. Sed diam turpis, molestie vitae, placerat a, molestie nec, leo. Maecenas lacinia. Nam ipsum ligula, eleifend at, accumsan nec, suscipit a, ipsum. Morbi blandit ligula feugiat magna. Nunc eleifend consequat lorem. Sed lacinia nulla vitae enim. Pellentesque tincidunt purus vel magna. Integer non enim. Praesent euismod nunc eu purus. Donec bibendum quam in tellus. Nullam cursus pulvinar lectus. Donec et mi. Nam vulputate metus eu enim. Vestibulum pellentesque felis eu massa.</p>
+</section>
+<section id="sec-headings"><h1>Headings: first level</h1>
+<p>Quisque ullamcorper placerat ipsum. Cras nibh. Morbi vel justo vitae lacus tincidunt ultrices. Lorem ipsum dolor sit amet, consectetuer adipiscing elit. In hac habitasse platea dictumst. Integer tempus convallis augue. Etiam facilisis. Nunc elementum fermentum wisi. Aenean placerat. Ut imperdiet, enim sed gravida sollicitudin, felis odio placerat quam, ac pulvinar elit purus eget enim. Nunc vitae tortor. Proin tempus nibh sit amet nisl. Vivamus quis tortor vitae risus porta vehicula. See <a href="#sec-headings">Section 2</a>.</p>
+<section id="sec-headings--second-level"><h1>Headings: second level</h1>
+<p>Fusce mauris. Vestibulum luctus nibh at lectus. Sed bibendum, nulla a faucibus semper, leo velit ultricies tellus, ac venenatis arcu wisi vel nisl. Vestibulum diam. Aliquam pellentesque, augue quis sagittis posuere, turpis lacus congue quam, in hendrerit risus eros eget felis. Maecenas eget erat in sapien mattis porttitor. Vestibulum porttitor. Nulla facilisi. Sed a turpis eu lacus commodo facilisis. Morbi fringilla, wisi in dignissim interdum, justo lectus sagittis dui, et vehicula libero dui cursus dui. Mauris tempor ligula sed lacus. Duis cursus enim ut augue. Cras ac magna. Cras nulla. Nulla egestas. Curabitur a leo. Quisque egestas wisi eget nunc. Nam feugiat lacus vel est. Curabitur consectetuer.</p>
+<div class="display_formula" id="eq-1"><span role="math">\xi _{ij}(t)=P(x_{t}=i,x_{t+1}=j|y,v,w;\theta)= {\frac {\alpha _{i}(t)a^{w_t}_{ij}\beta _{j}(t+1)b^{v_{t+1}}_{j}(y_{t+1})}{\sum _{i=1}^{N} \sum _{j=1}^{N} \alpha _{i}(t)a^{w_t}_{ij}\beta _{j}(t+1)b^{v_{t+1}}_{j}(y_{t+1})}}</span></div>
+<section id="sec-headings--third-level"><h1>Headings: third level</h1>
+<p>Suspendisse vel felis. Ut lorem lorem, interdum eu, tincidunt sit amet, laoreet vitae, arcu. Aenean faucibus pede eu ante. Praesent enim elit, rutrum at, molestie non, nonummy vel, nisl. Ut lectus eros, malesuada sit amet, fermentum eu, sodales cursus, magna. Donec eu purus. Quisque vehicula, urna sed ultricies auctor, pede lorem egestas dui, et convallis elit erat sed nulla. Donec luctus. Curabitur et nunc. Aliquam dolor odio, commodo pretium, ultricies non, pharetra in, velit. Integer arcu est, nonummy in, fermentum faucibus, egestas vel, odio.</p>
+<section id="sec-paragraph"><h1>Paragraph</h1>
+<p>Sed commodo posuere pede. Mauris ut est. Ut quis purus. Sed ac odio. Sed vehicula hendrerit sem. Duis non odio. Morbi ut dui. Sed accumsan risus eget odio. In hac habitasse platea dictumst. Pellentesque non elit. Fusce sed justo eu urna porta tincidunt. Mauris felis odio, sollicitudin sed, volutpat a, ornare ac, erat. Morbi quis dolor. Donec pellentesque, erat ac sagittis semper, nunc dui lobortis purus, quis congue purus metus ultricies tellus. Proin et quam. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos hymenaeos. Praesent sapien turpis, fermentum vel, eleifend faucibus, vehicula eu, lacus.</p>
+</section>
+</section>
+</section>
+</section>
+<section id="sec-others"><h1>Examples of citations, figures, tables, references</h1>
+<p>Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Donec odio elit, dictum in, hendrerit sit amet, egestas sed, leo. Praesent feugiat sapien aliquet odio. Integer vitae justo. Aliquam vestibulum fringilla lorem. Sed neque lectus, consectetuer at, consectetuer sed, eleifend ac, lectus. Nulla facilisi. Pellentesque eget lectus. Proin eu metus. Sed porttitor. In hac habitasse platea dictumst. Suspendisse eu lectus. Ut mi mi, lacinia sit amet, placerat et, mollis vitae, dui. Sed ante tellus, tristique ut, iaculis eu, malesuada ac, dui. Mauris nibh leo, facilisis non, adipiscing quis, ultrices a, dui. <a href="#kour2014real">[1]</a>, <a href="#kour2014fast">[2]</a> and see <a href="#hadash2018estimate">[3]</a>.</p>
+<p>The documentation for <code>natbib</code> may be found at</p>
+<p style="text-align:center"><a href="http://mirrors.ctan.org/macros/latex/contrib/natbib/natnotes.pdf">http://mirrors.ctan.org/macros/latex/contrib/natbib/natnotes.pdf</a></p>
+<p>Of note is the command <code>\citet</code>, which produces citations appropriate for use in inline text. For example,</p>
+<pre>   \citet{hasselmo} investigated\dots</pre>
+<p>produces</p>
+<blockquote><p>Hasselmo, et al. (1995) investigated…</p></blockquote>
+<p style="text-align:center"><a href="https://www.ctan.org/pkg/booktabs">https://www.ctan.org/pkg/booktabs</a></p>
+<section id="sec-figures"><h1>Figures</h1>
+<p>Suspendisse vitae elit. Aliquam arcu neque, ornare in, ullamcorper quis, commodo eu, libero. Fusce sagittis erat at erat tristique mollis. Maecenas sapien libero, molestie et, lobortis in, sodales eget, dui. Morbi ultrices rutrum lorem. Nam elementum ullamcorper leo. Morbi dui. Aliquam sagittis. Nunc placerat. Pellentesque tristique sodales est. Maecenas imperdiet lacinia velit. Cras non urna. Morbi eros pede, suscipit ac, varius vel, egestas non, eros. Praesent malesuada, diam id pretium elementum, eros sem dictum tortor, vel consectetuer odio sem sed wisi. See <a href="#fig-fig1">Figure 1</a>. Here is how you add footnotes. <a href="#fn-1">1</a> Sed feugiat. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Ut pellentesque augue sed urna. Vestibulum diam eros, fringilla et, consectetuer eu, nonummy id, sapien. Nullam at lectus. In sagittis ultrices mauris. Curabitur malesuada erat sit amet massa. Fusce blandit. Aliquam erat volutpat. Aliquam euismod. Aenean vel lectus. Nunc imperdiet justo nec dolor.</p>
+<figure id="fig-fig1"><div class="ph" style="width:100%;height:37pt"></div><figcaption>Sample figure caption.</figcaption></figure>
+</section>
+<section id="sec-tables"><h1>Tables</h1>
+<p>Etiam euismod. Fusce facilisis lacinia dui. Suspendisse potenti. In mi erat, cursus id, nonummy sed, ullamcorper eget, sapien. Praesent pretium, magna in eleifend egestas, pede pede pretium lorem, quis consectetuer tortor sapien facilisis magna. Mauris quis magna varius nulla scelerisque imperdiet. Aliquam non quam. Aliquam porttitor quam a lacus. Praesent vel arcu ut tortor cursus volutpat. In vitae pede quis diam bibendum placerat. Fusce elementum convallis neque. Sed dolor orci, scelerisque ac, dapibus nec, ultricies ut, mi. Duis nec dui quis leo sagittis commodo. See awesome <a href="#tab-table">Table 1</a>.</p>
+<figure id="tab-table"><figcaption>Sample table title</figcaption><table><tr><th colspan="2" style="text-align:center">Part</th></tr><tr><th>Name</th><th>Description</th><th>Size (<span role="math">\mu</span>m)</th></tr><tr><td>Dendrite</td><td>Input terminal</td><td><span role="math">\sim</span>100</td></tr><tr><td>Axon</td><td>Output terminal</td><td><span role="math">\sim</span>10</td></tr><tr><td>Soma</td><td>Cell body</td><td>up to <span role="math">10^6</span></td></tr></table></figure>
+</section>
+<section id="sec-lists"><h1>Lists</h1>
+<ul class="tight"><li><p>Lorem ipsum dolor sit amet</p></li><li><p>consectetur adipiscing elit.</p></li><li><p>Aliquam dignissim blandit est, in dictum tortor gravida eget. In ac rutrum magna.</p></li></ul>
+</section>
+</section>
+<section id="sec-conclusion"><h1>Conclusion</h1>
+<p>Your conclusion here</p>
+</section>
+<section id="acknowledgments" role="doc-acknowledgements"><h1>Acknowledgments</h1>
+<p>This was was supported in part by......</p>
+</section>
+<section role="doc-bibliography"><h1>References</h1><ul><li id="kour2014real" role="doc-biblioentry"><p>George Kour and Raid Saabne. Real-time segmentation of on-line handwritten arabic script. In <em>Frontiers in Handwriting Recognition (ICFHR), 2014 14th International Conference on</em>, pages 417–422. IEEE, 2014.</p></li><li id="kour2014fast" role="doc-biblioentry"><p>George Kour and Raid Saabne. Fast classification of handwritten on-line arabic characters. In <em>Soft Computing and Pattern Recognition (SoCPaR), 2014 6th International Conference of</em>, pages 312–318. IEEE, 2014.</p></li><li id="hadash2018estimate" role="doc-biblioentry"><p>Guy Hadash, Einat Kermany, Boaz Carmeli, Ofer Lavi, George Kour, and Alon Jacovi. Estimate and replace: A novel approach to integrating deep neural networks with existing applications. <em>arXiv preprint arXiv:1804.09028</em>, 2018.</p></li></ul></section>
+<section role="doc-endnotes"><h1>Notes</h1><ol><li id="fn-1" role="doc-endnote"><p>Sample of the first footnote.</p></li></ol></section>
+</body>
+</html>

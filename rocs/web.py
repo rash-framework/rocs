@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 __author__ = 'essepuntato'
+import sys
 import web
 import os
 import cgi
 import tempfile
 from subprocess import call
 from lxml import etree
-from rrh import RewriteRuleHandler
-from wl import WebLogger
+from .rrh import RewriteRuleHandler
+from .wl import WebLogger
 
 # Set the max size of the file uploadable. The variable outside the brackets
 # represent the limit expressed in MB.
@@ -92,8 +93,7 @@ class Process:
     @staticmethod
     def __zip(cur_filename, tmp_dir):
         cur_zip_filename = os.path.splitext(cur_filename)[0] + ".zip"
-        call("zip -r %s %s" %
-             (tmp_dir + os.sep + cur_zip_filename, tmp_dir + os.sep + "*"), shell=True)
+        call("zip -qr %s *" % cur_zip_filename, shell=True, cwd=tmp_dir)  # relative names: the temp path must not leak into the zip
         return open(tmp_dir + os.sep + cur_zip_filename, "rb").read()
 
     @staticmethod
@@ -147,12 +147,12 @@ class Process:
             cur_latex_style = my_form["latex"]
             # check extension, if not right returns error
             if cur_filename.endswith(supported_extensions):
-                tmp_dir = tempfile.mkdtemp("", "rash_", ".")
+                tmp_dir = tempfile.mkdtemp("", "rash_")
 
                 # Save the file in the temporary directory
                 cur_file_path = tmp_dir + os.sep + cur_filename
                 cur_file_content = my_form['file'].file.read()
-                with open(cur_file_path, "w") as f:
+                with open(cur_file_path, "wb") as f:
                     f.write(cur_file_content)
 
                 cur_rash_file = None
@@ -234,6 +234,7 @@ class Process:
             return final_result
 
 
-if __name__ == "__main__":
-    app = web.application(rewrite.get_urls(), globals())
-    app.run()
+def run(port=9000):
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # html/, static/ and libraries/ are found from the repo root
+    sys.argv = ["rocs", str(port)]
+    web.application(rewrite.get_urls(), globals()).run()

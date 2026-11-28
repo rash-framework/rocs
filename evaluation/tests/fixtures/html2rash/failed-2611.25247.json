@@ -1,0 +1,18 @@
+{
+ "merge": true,
+ "refs": [],
+ "flags": [
+  "no-title",
+  "no-sections"
+ ],
+ "missing": [],
+ "stats": {
+  "words": 10,
+  "sections": 0,
+  "figures": 0,
+  "tables": 0,
+  "math": 0,
+  "notes": 0,
+  "refs": 0
+ }
+}

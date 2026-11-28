@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" prefix="schema: http://schema.org/ prism: http://prismstandard.org/namespaces/basic/2.0/ writ: urn:writ:">
+<head>
+<meta charset="UTF-8"/>
+<title>Bracket Authors\\ in a Title</title>
+<meta about="#author_1" property="writ:bracket.marks" content="*,†"/>
+<meta about="#author_1" name="dc.creator" content="Ann  Author"/>
+<meta about="#author_1" property="schema:email" content="ann@x.org"/>
+<link about="#author_1" property="schema:sameAs" href="https://orcid.org/0000-0001"/>
+<link about="#author_1" property="schema:sameAs" href="https://ann.org"/>
+<link about="#author_1" property="schema:affiliation" href="#aff_1"/>
+<link about="#author_1" property="schema:affiliation" href="#aff_2"/>
+<meta about="#author_2" name="dc.creator" content="Ben Writer"/>
+<meta about="#author_2" property="schema:email" content="ben@y.org"/>
+<link about="#author_2" property="schema:sameAs" href="https://orcid.org/0000-0002"/>
+<link about="#author_2" property="schema:affiliation" href="#aff_2"/>
+<meta about="#author_3" property="writ:bracket.marks" content="*"/>
+<meta about="#author_3" name="dc.creator" content="Cid Third"/>
+<link about="#author_3" property="schema:affiliation" href="#aff_1"/>
+<meta about="#aff_1" typeof="schema:Organization" property="schema:name" content="University, Main St, Italy"/>
+<meta about="#aff_2" typeof="schema:Organization" property="schema:name" content="Institute — of {Things}"/>
+<meta property="writ:bracket.year" content="2024"/>
+<meta property="writ:bracket.clause" content="Copyright for this paper by its authors."/>
+<meta property="writ:bracket.conference" content="Workshop on Tests, 2024, Nowhere"/>
+<meta property="writ:bracket.cortext" content="Corresponding author."/>
+<meta property="writ:bracket.fntext" content="Equal contribution."/>
+<meta property="prism:keyword" content="one"/>
+<meta property="prism:keyword" content="two"/>
+<meta property="prism:keyword" content="three"/>
+<meta property="writ:style" content="bracket"/>
+<meta property="writ:cite" content="Supported by nobody."/>
+</head>
+<body>
+<section role="doc-abstract"><h1>Abstract</h1><p>An abstract.</p></section>
+<section id="sec-intro"><h1>Intro</h1>
+<p>As shown by <a href="#doe2020">[1]</a> and <a href="#roe2021">[2]</a>, <a href="#nobib">[3]</a>.</p>
+</section>
+<section id="sec-appendix-one" role="doc-appendix"><h1>Appendix One</h1>
+<p>Text.</p>
+</section>
+<section role="doc-bibliography"><h1>References</h1><ul><li id="doe2020" role="doc-biblioentry"><p>J. Doe, A Study of <em>Things</em>, <span class="latex">L<sup>a</sup>T<sub>e</sub>X</span> Journal (2020). doi:<a href="https://doi.org/10.1/abc">10.1/abc</a>. URL: <a href="https://x.org/~a">https://x.org/~a</a></p></li><li id="roe2021" role="doc-biblioentry"><p>Richard Roe. Guess this: A title. <em>Journal of Guesses</em>, 2021.</p></li><li id="nobib" role="doc-biblioentry"><p>. . <em></em>, undefined.</p></li></ul></section>
+</body>
+</html>
