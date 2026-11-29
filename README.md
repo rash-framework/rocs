@@ -166,7 +166,7 @@ Reading them together: content (`*_word_recall`, `lines_matched`, `cer`), readin
    ```sh
    mkdir writeditor && cd writeditor
    git clone git@github.com:rash-framework/rocs.git
-   git clone git@github.com:writeditor/styles.git
+   git clone git@github.com:rash-framework/styles.git
    (cd styles && pnpm install && pnpm build)
    (cd rocs && make setup)
    ```

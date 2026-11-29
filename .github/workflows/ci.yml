@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: rocs }
       - uses: actions/checkout@v4  # rocs reads the styles from the sibling repo, as in development
-        with: { repository: writeditor/styles, ref: main, path: styles }
+        with: { repository: rash-framework/styles, ref: main, path: styles }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: actions/setup-python@v5
