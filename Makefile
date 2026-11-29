@@ -18,7 +18,7 @@ VENV := .venv
 PYTEST := $(VENV)/bin/pytest
 ROCS := $(VENV)/bin/python -m rocs
 SMOKE := out/smoke
-CONTAINER := podman run --rm -v $(CURDIR):/w:Z -v $(abspath ../styles):/styles:Z -w /w rocs
+CONTAINER := podman run --rm --entrypoint "" -v $(CURDIR):/w:Z -v $(abspath ../styles):/styles:Z -w /w rocs
 
 .PHONY: build setup convert pdf check import styles smoke serve test typecheck eval-build eval corpus corpus-fetch report validate view new-style check-third-party compat clean
 

@@ -109,3 +109,9 @@ def test_tables_colspan_and_booktabs():
 def test_strikethrough_is_sout_with_ulem():
     t = tex("<html><head><title>T</title></head><body><section><h1>A</h1><p>keep <s>gone</s></p></section></body></html>")
     has(t, r"\sout{gone}", r"\usepackage[normalem]{ulem}")
+
+
+def test_corpus_symbols_and_ampersand_links():
+    t = tex(sec('<p>a′ ∘ ∗ ● ○ ✓ ∎ <a href="https://x.cy/i#?c=&amp;m=">l</a> <a href="https://x.cy/?a=1&amp;b=2">https://x.cy/?a=1&amp;b=2</a></p>'), "arxiv")
+    has(t, r"\usepackage{amsfonts,amssymb}", r"a\ensuremath{\prime} \ensuremath{\circ} \ensuremath{\ast} \ensuremath{\bullet} \ensuremath{\circ} \ensuremath{\checkmark} \ensuremath{\blacksquare}",
+        r"\href{https://x.cy/i\#?c=\&m=}{l}", r"\href{https://x.cy/?a=1\&b=2}{https://x.cy/?a=1\&b=2}")

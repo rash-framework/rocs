@@ -29,11 +29,9 @@ if (values.list) {
   }
 } else {
   // loaded here: the PDF route needs the optional peer dependencies (puppeteer-core, pagedjs, katex) and the styles package
-  const [{ MARKUP, STYLES }, { markup, exportPdf }] = await Promise.all([import("@writeditor/styles"), import("./src/pdf.ts")]);
-  if (!values.style || !(values.style in STYLES)) throw new Error(`usage: engine/cli.ts pdf|markup --style <id> (one of styles/core/index.ts) [--out <dir> --name <name> --base <dir>] [file.html]`);
-  const root = new URL("../", import.meta.url).pathname;
-  const style = { cssFile: resolve(root, "node_modules/@writeditor/styles/dist", `${values.style}.css`), markup: MARKUP[values.style as keyof typeof MARKUP] };
-  const rash = readFileSync(file ?? 0, "utf8");
+  const { markup, exportPdf, pdfStyle } = await import("./src/pdf.ts");
+  if (!values.style) throw new Error(`usage: engine/cli.ts pdf|markup --style <id> (one of styles/core/index.ts) [--out <dir> --name <name> --base <dir>] [file.html]`);
+  const rash = readFileSync(file ?? 0, "utf8"), style = pdfStyle(rash, values.style);
   if (command === "markup") process.stdout.write(markup(rash, style));
   else {
     if (!values.out || !values.name) throw new Error("pdf needs --out and --name");

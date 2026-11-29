@@ -1,7 +1,10 @@
 // RASH -> PDF: a style's CSS and markup, laid out by Paged.js in headless Chromium (puppeteer-core), printed to PDF.
-// Separate from the LaTeX export on purpose: this one needs Chromium (CHROMIUM, default /usr/bin/chromium) and the dev dependencies pagedjs and katex.
-import { existsSync, writeFileSync } from "node:fs";
-import { relative } from "node:path";
+// Separate from the LaTeX export on purpose: this one needs Chromium (CHROMIUM, else a usual install path) and the dev dependencies pagedjs and katex.
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { STYLES, pdfMarkup } from "@writeditor/styles";
+import { UnknownTemplateError } from "./venue.ts";
 import puppeteer from "puppeteer-core";
 import { parseHTML } from "linkedom";
 import katex from "katex";
@@ -84,7 +87,7 @@ export async function exportPdf(rash: string, style: PdfStyle, out: string, name
   writeFileSync(page, html((p) => `file://${p}`));
   // For a browser: relative paths, and no <base> (it would also redirect the Paged.js script and the KaTeX fonts); images are pointed at explicitly.
   writeFileSync(`${out}${name}.view.html`, html((p) => relative(out, p), true));
-  const browser = await puppeteer.launch({ executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu", "--allow-file-access-from-files"] });
+  const browser = await puppeteer.launch({ executablePath: chromium(), headless: true, args: ["--no-sandbox", "--disable-gpu", "--allow-file-access-from-files"] });
   try {
     const laidOut = async (plan: FloatPlan | null) => {
       const q = await browser.newPage();
@@ -98,4 +101,26 @@ export async function exportPdf(rash: string, style: PdfStyle, out: string, name
     if (plan.length) { await p.close(); p = await laidOut(plan); }
     await p.pdf({ path: `${out}${name}.pdf`, preferCSSPageSize: true, printBackground: true });
   } finally { await browser.close(); }
+}
+
+/** A style of @writeditor/styles by id (default: the paper's own `writ:style`, else rash), ready to print: its built CSS and its PDF markup. */
+// CHROMIUM, else the first usual install found (Linux, then macOS).
+const BROWSERS = ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"];
+function chromium(): string {
+  const path = process.env.CHROMIUM || BROWSERS.find(existsSync);
+  if (!path) throw new Error(`No Chromium or Chrome found: set CHROMIUM to its executable (looked in ${BROWSERS.join(", ")})`);
+  return path;
+}
+
+export function pdfStyle(rash: string, id?: string): PdfStyle {
+  id ||= parseHTML(rash).document.querySelector('meta[property="writ:style"]')?.getAttribute("content") || "rash";
+  if (!(id in STYLES)) throw new UnknownTemplateError(`Unknown style "${id}"; use ${Object.keys(STYLES).join(", ")}`);
+  return { cssFile: `${root}node_modules/@writeditor/styles/dist/${id}.css`, markup: pdfMarkup(id as keyof typeof STYLES) };
+}
+
+/** The PDF bytes of a paper, for a server: printed in a temporary folder that is removed after. Images must be inline (data:) or under `base`. */
+export async function printPdf(rash: string, style = pdfStyle(rash), base?: string): Promise<Buffer> {
+  const out = mkdtempSync(join(tmpdir(), "rocs-pdf-")) + "/";
+  try { await exportPdf(rash, style, out, "paper", base ?? out); return readFileSync(`${out}paper.pdf`); } finally { rmSync(out, { recursive: true, force: true }); }
 }

@@ -2,25 +2,27 @@
 // The head (title, authors, keywords) is read from the RASH metadata; the body is walked as plain DOM.
 import { parseHTML } from "linkedom";
 
-const LATEX_SPECIAL: Record<string, string> = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "$": "\\$", "&": "\\&", "#": "\\#", "%": "\\%", "_": "\\_", "^": "\\^{}", "~": "\\~{}" };
+const LATEX_SPECIAL: Record<string, string> = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "$": "\\$", "&": "\\&", "#": "\\#", "%": "\\%", "_": "\\_", "^": "\\^{}", "~": "\\~{}",
+  // Symbols pdflatex's utf8 input cannot print in text (seen in the arXiv corpus); \checkmark and \blacksquare need amssymb.
+  "′": "\\ensuremath{\\prime}", "∘": "\\ensuremath{\\circ}", "∗": "\\ensuremath{\\ast}", "●": "\\ensuremath{\\bullet}", "○": "\\ensuremath{\\circ}", "✓": "\\ensuremath{\\checkmark}", "∎": "\\ensuremath{\\blacksquare}" };
 // Arguments of \\href/\\includegraphics/\\label/\\cite: drop anything that could close the argument or start a command.
 const texId = (s: string) => String(s).replace(/[^\w:.-]/g, "");
 // shortcut: embedded data: images are not decoded to files, so they become a visible placeholder; write them out when the exporter can return files.
 const graphic = (img: Element | null | undefined) => { if (!img) return ""; /* a placeholder block has no file */ const src = img?.getAttribute("src") ?? ""; return src.startsWith("data:") ? "\\fbox{[embedded image omitted]}" : `\\includegraphics[width=${img ? imgWidth(img) : ""}\\linewidth]{${texPath(src)}}`; };
 const texPath = (s: string) => String(s).replace(/[\\{}%#$&^~]/g, "");
-const texUrl = (s: string) => String(s).replace(/[\\{}]/g, "").replace(/[%#]/g, "\\$&");
+const texUrl = (s: string) => String(s).replace(/[\\{}]/g, "").replace(/[%#&]/g, "\\$&"); // & would end a table cell even inside \\href
 // A verbatim body must not close its own environment.
 const verb = (s: string) => s.replace(/\\end\{verbatim\}/g, "\\end{verbatim }");
 // Math is raw LaTeX by design, so strip the commands that read or write files, define macros or hide others behind ^^ escapes.
 // shortcut: a deny-list, not a parser; the real guard is compiling with -no-shell-escape and openin_any=p.
 const mathTex = (s: string) => s.replace(/\\(input|include|includeonly|import|subimport|write|immediate|openin|openout|read|readline|newwrite|newread|catcode|def|edef|gdef|xdef|let|futurelet|csname|expandafter|scantokens|usepackage|documentclass|verbatiminput|lstinputlisting|href|url|includegraphics|special|pdfliteral|directlua)(?![a-zA-Z])/g, "").replace(/\^\^/g, "");
-export const tex = (s: string) => s.replace(/[\\{}$&#%_^~]/g, (c) => LATEX_SPECIAL[c]);
+export const tex = (s: string) => s.replace(/[\\{}$&#%_^~′∘∗●○✓∎]/g, (c) => LATEX_SPECIAL[c]);
 const LEVELS = ["section", "subsection", "subsubsection", "paragraph"];
 
 // Preambles for each paper template. amsart puts the abstract before \maketitle; arxiv needs arxiv.sty
 // (from the Overleaf "arXiv template") next to the .tex file.
 export const TEMPLATES = {
-  rash: { name: "RASH", preamble: "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{graphicx}\n\\usepackage{hyperref}", and: " \\and ", abstractFirst: false },
+  rash: { name: "RASH", preamble: "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb}\n\\usepackage{graphicx}\n\\usepackage{hyperref}", and: " \\and ", abstractFirst: false },
   amsart: { name: "AMS article", abstractFirst: true, preamble: `\\documentclass[10pt,leqno]{amsart}
 \\usepackage{graphicx}
 \\usepackage{indentfirst,csquotes}
@@ -48,7 +50,7 @@ export const TEMPLATES = {
 \\usepackage{hyperref}
 \\usepackage{url}
 \\usepackage{booktabs}
-\\usepackage{amsfonts}
+\\usepackage{amsfonts,amssymb}
 \\usepackage{nicefrac}
 \\usepackage{microtype}
 \\usepackage{amsmath}
@@ -133,7 +135,7 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
           return `\\${!opts.natbib ? "cite" : /^[(\[]/.test(e.textContent ?? "") ? "citep" : "citet"}{${key}}`;
         }
         if (href.startsWith("#")) { const m = /^([A-Za-z]+)\s+\S+$/.exec(t); return `${m ? `${m[1]}~` : ""}\\ref{${texId(href.slice(1))}}`; }
-        return t === tex(href) && !/[%#]/.test(href) ? `\\url{${texUrl(href)}}` : `\\href{${texUrl(href)}}{${t}}`;
+        return t === tex(href) && !/[%#&]/.test(href) ? `\\url{${texUrl(href)}}` : `\\href{${texUrl(href)}}{${t}}`;
       }
       default: return inline(e);
     }

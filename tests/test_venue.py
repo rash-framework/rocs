@@ -28,3 +28,9 @@ def test_export_default_is_papers_own_style_unknown_names_rejected():
     assert tex(SAMPLE).startswith(r"\documentclass{article}")
     with pytest.raises(UnknownTemplateError):
         tex(SAMPLE, "nope")
+
+
+@pytest.mark.parametrize("style", ["rash", "cambridge"])
+def test_plain_styles_print_title_subtitle_byline_keywords(style):
+    m = tex(SAMPLE.replace("</title>", " -- Sub</title>", 1).replace("</head>", "<meta property=\"prism:keyword\" content=\"html\"/></head>"), box=style)
+    has(m, '<h1 class="p-title">', '<p class="p-subtitle">Sub</p>', 'class="p-author"', '<p class="p-keywords">html</p>')

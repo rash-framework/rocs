@@ -36,7 +36,7 @@ def assets(d, page, base):
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_bytes(get(urllib.parse.urljoin(base, s))[1]); n += 1
             if s.endswith(".svg") and not Path(str(f) + ".png").exists():  # white background, 144 dpi, at most 1400 px: Writ keeps an image only if it is small
-                subprocess.run(["magick", "-background", "white", "-density", "144", str(f), "-resize", "1400x1400>", "-flatten", str(f) + ".png"], check=True, capture_output=True, timeout=120)
+                subprocess.run(["magick", "-background", "white", "-density", "144", str(f), "-resize", "1400x1400>", "-flatten", str(f) + ".png"], check=True, capture_output=True, timeout=300)  # one corpus SVG needs 200 s
         except Exception as e:
             print(f"{d.name}: image {s}: {e}")
     return n
