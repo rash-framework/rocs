@@ -1,15 +1,15 @@
 """The arxiv venue (a folder of the styles package): its files, and the PDF markup the style's CSS relies on."""
 import re
-from conftest import ROOT, has, page, tex
+from conftest import ROOT, has, page, tex, third_party
 
-UNIT = (ROOT / "node_modules/@writeditor/styles").resolve() / "src/arxiv"  # the unit lives in the styles package
+UNIT = (ROOT / "node_modules/@writeditor/styles").resolve() / "venues/arxiv"  # the unit lives in the styles package
 
 
 def test_unit_ships_everything_it_needs():
-    for f in ["index.ts", "markup.ts", "style.css", "SOURCE.txt", "class/media/figure1.png"]:
+    for f in ["index.ts", "markup.ts", "style.css", "latex/SOURCE.txt", "latex/class/media/figure1.png"]:
         assert (UNIT / f).is_file(), f
-    for f in ["class/PRIMEarxiv.sty", "sample/templatePRIME.tex", "sample/references.bib"]:  # third-party, not in git, required: see SOURCE.txt
-        assert (UNIT / f).is_file(), f"missing {UNIT / f}: get it as described in {UNIT / 'SOURCE.txt'}"
+    for f in ["latex/class/PRIMEarxiv.sty", "latex/sample/templatePRIME.tex", "latex/sample/references.bib"]:  # third-party, not in git, required: see SOURCE.txt
+        third_party(UNIT / f)
 
 
 def box(body="", head=""):

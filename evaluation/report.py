@@ -21,11 +21,11 @@ def _cell(x: object) -> str:
 
 
 def readme(v: Venue, rows: list[list[str]]) -> None:
-    """Rewrite the block between the markers in styles/src/<id>/README.md: what was compared with what, and the values."""
+    """Rewrite the block between the markers in styles/venues/<id>/README.md: what was compared with what, and the values."""
     sample = os.path.relpath(v.sample, ROOT)
     lines = [
-        "| Output | Compiles | Pages | Undefined refs | Style score | Failed checks | Pixel diff by page | Word error rate | Character error rate | Line CER | Lines matched | Line ends kept | Same page | dy p95 (pt) | SSIM | Same font size | Text box IoU | Fonts missing / embedded |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Output | Compiles | Pages | Undefined refs | Formulas | Style score | Failed checks | Pixel diff by page | Word error rate | Character error rate | Line CER | Lines matched | Line ends kept | Same page | dy p95 (pt) | SSIM | Same font size | Text box IoU | Fonts missing / embedded |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for role, label in ROLES.items():
         for _, t, c, ok, pages, undef, score, *_ in (r for r in rows if r[1] == v.id and r[2] == role and r[0] == sample):
@@ -38,7 +38,7 @@ def readme(v: Venue, rows: list[list[str]]) -> None:
                 layout = " | ".join(["-"] * 10)
             fonts = f"{', '.join(rep['fonts']['missing']) or 'none'} / {'yes' if rep['fonts']['embedded'] else 'no'}" if rep and rep.get("fonts") else "-"
             pixels = " / ".join(rep["pixel_diff_by_page"]) if rep else "-"
-            lines.append(f"| {label} | {ok} | {pages or '-'} | {undef or '-'} | {score or '-'} | {failed} | {pixels} | {layout} | {fonts} |")
+            lines.append(f"| {label} | {ok} | {pages or '-'} | {undef or '-'} | {_cell(rep.get('formulas')) if rep else '-'} | {score or '-'} | {failed} | {pixels} | {layout} | {fonts} |")
     block = f"""<!-- metrics:start -->
 ## Compilation check
 
@@ -46,7 +46,7 @@ Sample: `{os.path.relpath(v.sample, v.dir)}`, converted to RASH, compiled by eac
 
 {chr(10).join(lines)}
 
-Style score: share of the checks (page size, fonts, margins, leading, header/footer, title) that match the reference. Pixel diff: share of pixels that differ on each page (0 = identical). Word error rate: edit distance between the word sequences (letters only: digits, bullets and symbols are ignored) of the PDF and the reference, over the reference words. Character error rate: the same on the letter stream without word boundaries. Line CER: lines aligned first, then letters wrong inside matched lines (unmatched lines wholly wrong); Lines matched: reference lines that found a partner. Line ends kept: share of the reference's line breaks (on aligned words) that fall at the same word. Same page: aligned words on the same page. dy p95: 95th percentile vertical displacement of aligned words. SSIM: mean over pages at 50 dpi. Same font size: aligned words whose box height, relative to the body height, is within 5%. Text box IoU: overlap of the page's text area, mean over pages. All measured, never edited by hand.
+Formulas: math that reaches the output (in the .tex LaTeX compiled, or rendered by KaTeX in the printed page). Style score: share of the checks (page size, fonts, margins, leading, header/footer, title) that match the reference. Pixel diff: share of pixels that differ on each page (0 = identical). Word error rate: edit distance between the word sequences (letters only: digits, bullets and symbols are ignored) of the PDF and the reference, over the reference words. Character error rate: the same on the letter stream without word boundaries. Line CER: lines aligned first, then letters wrong inside matched lines (unmatched lines wholly wrong); Lines matched: reference lines that found a partner. Line ends kept: share of the reference's line breaks (on aligned words) that fall at the same word. Same page: aligned words on the same page. dy p95: 95th percentile vertical displacement of aligned words. SSIM: mean over pages at 50 dpi. Same font size: aligned words whose box height, relative to the body height, is within 5%. Text box IoU: overlap of the page's text area, mean over pages. All measured, never edited by hand.
 <!-- metrics:end -->"""
     f = v.dir / "README.md"
     old = f.read_text() if f.is_file() else f"# {v.id}\n\n"

@@ -1,0 +1,20 @@
+# Unit tests (third-party files are not in git, so their tests skip here), types, and every command once (make smoke).
+name: CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env: { CI: "1", CHROMIUM: /usr/bin/google-chrome }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: rocs }
+      - uses: actions/checkout@v4  # rocs reads the styles from the sibling repo, as in development
+        with: { repository: writeditor/styles, ref: main, path: styles }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: corepack enable && make build
+        working-directory: rocs
+      - run: make typecheck && .venv/bin/pytest -q tests && make smoke
+        working-directory: rocs

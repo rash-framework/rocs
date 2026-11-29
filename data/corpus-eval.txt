@@ -32,7 +32,7 @@
 2611.26052
 2611.28338
 
-# upstream RASH (vendor/rash ships 4 papers; copied by evaluation/corpus/import_rash.py)
+# upstream RASH (data/rash, 4 papers; copied by evaluation/corpus/import_rash.py)
 evaluating-citation-functions-in-cito
 rash-demo-iswc2015
 rash-poster-iswc2016

@@ -12,4 +12,5 @@ CLASSES = DATA / "classes"  # third-party LaTeX classes not in the styles packag
 RESULTS = DATA / "results"  # tracked CSVs: the numbers the paper reports
 OUT = ROOT / "out"  # scratch
 STYLES = (ROOT / "node_modules/@writeditor/styles").resolve()  # the styles package: CSS, markup, classes, official samples
-VENDOR = ROOT / "vendor/rash"  # upstream RASH: grammar, XSLT (the rocs engine), example papers
+VENDOR = DATA / "rash"  # the 4 papers of upstream RASH, with their images (see SOURCE.txt)
+GRAMMAR = ROOT / "libraries/rash.rng"

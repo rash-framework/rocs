@@ -6,10 +6,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .engines import COMPILERS, ROOT, UnknownTemplateError
+from .engines import COMPILERS, ROOT, Rocs, UnknownTemplateError, latex_dir
 
 LIB = ROOT / "libraries"
-CLASSES = {"icps": "acm_icps", "acm-j-l": "acm_journal_large", "peerj": "peerj", "lncs": "springer_lncs"}  # style -> libraries/<dir> with its .cls and .sty
 JARS = {".odt": "odt2rash.jar", ".docx": "docx2rash.jar"}
 
 
@@ -22,7 +21,7 @@ def convert(a) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{Path(a.file).stem}.tex").write_text(tex, encoding="utf-8")
-    if a.engine == "rocs" and (d := LIB / CLASSES.get(a.style or "lncs", "")).is_dir():  # the class files the .tex needs, next to it
+    if a.engine == "rocs" and (d := latex_dir(Rocs.XSLT.get(a.style or "lncs", "-")) / "class").is_dir():  # the class files the .tex needs, next to it
         subprocess.run(["cp", "-R", f"{d}/.", str(out)], check=True)
     return 0
 
@@ -31,7 +30,7 @@ def pdf(a) -> int:
     # the browser route (Paged.js + Chromium); the LaTeX route is `convert` then latexmk
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    return subprocess.run(["node", "renderer/cli.ts", "pdf", "--style", a.style, "--out", str(out), "--name", Path(a.file).stem, a.file], cwd=ROOT).returncode
+    return subprocess.run(["node", "engine/cli.ts", "pdf", "--style", a.style, "--out", str(out), "--name", Path(a.file).stem, a.file], cwd=ROOT).returncode
 
 
 def check(a) -> int:
@@ -52,7 +51,13 @@ def import_(a) -> int:
 
 
 def styles(a) -> int:
-    print(json.dumps({e: c.templates() for e, c in COMPILERS.items()}, indent=None if a.json else 2))
+    found = {}
+    for e, c in COMPILERS.items():
+        try:
+            found[e] = c.templates()
+        except FileNotFoundError:  # node is not installed: rocs works without the TypeScript part
+            pass
+    print(json.dumps(found, indent=None if a.json else 2))
     return 0
 
 
@@ -67,7 +72,7 @@ def main() -> int:
     s = p.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("convert", help="RASH -> LaTeX (stdout, or a folder with the class files with -o)")
     c.add_argument("file"); c.add_argument("--style"); c.add_argument("-o", "--out")
-    c.add_argument("--engine", choices=COMPILERS, default="ts", help="ts: the paper's own style, else rash; rocs: the XSLT stylesheets (lncs, icps, acm-j-l, peerj)")
+    c.add_argument("--engine", choices=COMPILERS, default="rocs", help="rocs: the XSLT stylesheets (lncs, icps, acm-j-l, peerj); ts: the TypeScript part (engine/, needs node), the paper's own style, else rash")
     c.set_defaults(f=convert)
     d = s.add_parser("pdf", help="RASH -> PDF in the style's CSS (Paged.js, needs Chromium: CHROMIUM=/path)")
     d.add_argument("file"); d.add_argument("--style", default="rash"); d.add_argument("-o", "--out", default="out")
@@ -82,6 +87,9 @@ def main() -> int:
     except UnknownTemplateError as e:
         print(f"UnknownTemplateError: {e}", file=sys.stderr)
         return 2
+    except FileNotFoundError as e:  # java or node missing
+        print(f"rocs: {e.filename} not found" + (" (the ts engine and pdf need the TypeScript part: make setup)" if e.filename == "node" else ""), file=sys.stderr)
+        return 1
     except (RuntimeError, subprocess.CalledProcessError) as e:  # a missing tool or a failed transform: one line, not a traceback
         print(e.stderr.strip() if isinstance(e, subprocess.CalledProcessError) and e.stderr else e, file=sys.stderr)
         return 1

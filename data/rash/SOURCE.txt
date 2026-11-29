@@ -1,0 +1,4 @@
+The four papers shipped with upstream RASH (https://github.com/essepuntato/rash, commit 78a5fea2ea96864f50284072a5cfed8adc36677e),
+with the images they use: examples/ and papers/ keep upstream's paths. Licence: ISC (LICENSE).
+
+import/: rash-in-odt-simplified.odt and rash-in-docx-simplified.docx, the upstream guides to writing RASH in ODT/DOCX (documentation/), used to test `make import`.

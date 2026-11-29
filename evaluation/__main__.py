@@ -3,7 +3,7 @@
   sample [style [paper|all]]    every engine on the venues' official samples (and the RASH test papers), compared with the reference PDF
   corpus <style> [paper ...]    the paper corpus through one style: paged PDF against the LaTeX PDF of the same RASH
   report <style>                paper/ircdl/corpus-<style>.tex from data/results/corpus-results-<style>.csv
-  validate [file.html ...]      RASH files against vendor/rash/grammar/rash.rng (default: vendor papers and the arXiv corpus)
+  validate [file.html ...]      RASH files against libraries/rash.rng (default: data/rash papers and the arXiv corpus)
 """
 import argparse
 import sys

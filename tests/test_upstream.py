@@ -1,14 +1,9 @@
-"""Papers from the upstream RASH project (vendor/rash, a git submodule) must compile without throwing and keep their sections."""
+"""Papers from the upstream RASH project (data/rash) must compile without throwing and keep their sections."""
 import re
 import pytest
 from conftest import ROOT, tex
 
-PAPERS = sorted((ROOT / "vendor/rash/examples").glob("*.html"))
-
-
-@pytest.mark.skipif(not PAPERS, reason="run: git submodule update --init")
-def test_upstream_submodule_is_checked_out():
-    assert PAPERS
+PAPERS = sorted((ROOT / "data/rash").glob("*/*.html"))
 
 
 @pytest.mark.parametrize("paper", PAPERS, ids=lambda p: p.name)

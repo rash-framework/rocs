@@ -1,4 +1,4 @@
-"""Copy the papers shipped with upstream RASH (vendor/rash, a git submodule) into the corpus, in the same shape as the arXiv ones:
+"""Copy the papers shipped with upstream RASH (data/rash, copied from upstream) into the corpus, in the same shape as the arXiv ones:
 data/corpus/<name>/rash.html, the images it uses (paths kept, so its src attributes still resolve), meta.json.
    python3 -m evaluation.corpus.import_rash
 """
@@ -28,11 +28,11 @@ def import_paper(rel: str) -> str:
     title = unescape(re.search(r"<title[^>]*>([\s\S]*?)</title>", html)[1])
     authors = [unescape(a) for a in re.findall(r'<meta [^>]*name="dc.creator"[^>]*content="([^"]*)"', html)]
     meta = {"id": src.stem, "source": "rash", "title": " ".join(title.split()), "authors": authors,
-            "licence": "ISC (vendor/rash/LICENSE)", "url": f"https://github.com/essepuntato/rash/blob/master/{rel}"}
+            "licence": "ISC (data/rash/LICENSE)", "url": f"https://github.com/essepuntato/rash/blob/master/{rel}"}
     (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
     return src.stem
 
 
 if __name__ == "__main__":
     for p in PAPERS:
-        print(f"{import_paper(p)}: from vendor/rash/{p}")
+        print(f"{import_paper(p)}: from data/rash/{p}")

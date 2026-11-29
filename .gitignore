@@ -9,4 +9,3 @@ out/
 data/corpus/
 data/classes/*
 tests/chr-sample.html
-update-rocs.libraries.sh

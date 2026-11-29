@@ -1,6 +1,5 @@
 {
   "name": "rocs",
-  "version": "0.1.0",
   "description": "Compiles RASH (semantic scholarly HTML) to LaTeX; PDF, DOCX and XML targets to follow.",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
@@ -9,21 +8,21 @@
   },
   "exports": {
     ".": "./engine/src/index.ts",
-    "./pdf": "./renderer/index.ts"
+    "./pdf": "./engine/src/pdf.ts"
   },
   "bin": {
     "rash2tex": "./engine/cli.ts"
   },
   "files": [
     "engine/src",
-    "engine/cli.ts",
-    "renderer"
+    "engine/cli.ts"
   ],
   "scripts": {
     "test": "make test",
     "typecheck": "make typecheck"
   },
   "dependencies": {
+    "@writeditor/styles": "link:../styles",
     "linkedom": "0.18.14",
     "xslt-processor": "5.1.3"
   },
@@ -39,7 +38,6 @@
   },
   "devDependencies": {
     "@types/node": "26.6.5",
-    "@writeditor/styles": "link:../styles",
     "katex": "0.19.1",
     "pagedjs": "0.4.3",
     "puppeteer-core": "25.18.1",

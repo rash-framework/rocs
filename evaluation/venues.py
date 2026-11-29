@@ -1,6 +1,6 @@
-"""The styles the evaluation knows: every styles/src/<id>/ with a venue.json, which says what to measure it against.
+"""The styles the evaluation knows: every styles/venues/<id>/latex/venue.json, which says what to measure it against.
 
-  { "sample": "sample/x.tex",          the official sample, relative to the style's folder (required)
+  { "sample": "sample/x.tex",          the official sample, relative to latex/ (required)
     "dirs":   ["class", "sample"],     folders LaTeX searches for the class and the .bib (default: none)
     "media":  "class/media",           where the sample's relative images are (default "media")
     "engine": "pdflatex",              pdflatex (default), xelatex or lualatex: how the class is compiled (latexmk)
@@ -47,10 +47,10 @@ def _load(manifest: Path) -> Venue:
         raise ValueError(f'{manifest}: "engine" must be one of {", ".join(ENGINES)}')
     if not isinstance(m.get("sample"), str):
         raise ValueError(f'{manifest}: "sample" (the official .tex, relative to the style folder) is required')
-    return Venue(id=d.name, dir=d, sample=d / m["sample"], dirs=tuple(d / x for x in m.get("dirs", [])), media=d / m.get("media", "media"),
+    return Venue(id=d.parent.name, dir=d.parent, sample=d / m["sample"], dirs=tuple(d / x for x in m.get("dirs", [])), media=d / m.get("media", "media"),
                  engine=m.get("engine", "pdflatex"), fonts=tuple(m.get("fonts", [])), tex=m.get("tex", {}))
 
 
 @cache
 def venues() -> dict[str, Venue]:
-    return {v.id: v for v in map(_load, sorted(STYLES.glob("src/*/venue.json")))}
+    return {v.id: v for v in map(_load, sorted(STYLES.glob("venues/*/latex/venue.json")))}

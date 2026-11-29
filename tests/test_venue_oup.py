@@ -1,15 +1,15 @@
 """The oup venue (a folder of the styles package): its files, the front matter its PDF markup builds, and the LaTeX the XSLT writes."""
 import re
-from conftest import ROOT, has, page, tex
+from conftest import ROOT, has, page, tex, third_party
 
-UNIT = (ROOT / "node_modules/@writeditor/styles").resolve() / "src/oup"
+UNIT = (ROOT / "node_modules/@writeditor/styles").resolve() / "venues/oup"
 
 
 def test_unit_ships_everything_it_needs():
-    for f in ["index.ts", "markup.ts", "style.css", "export.xsl", "venue.json", "SOURCE.txt"]:
+    for f in ["index.ts", "markup.ts", "style.css", "latex/export.xsl", "latex/venue.json", "latex/SOURCE.txt"]:
         assert (UNIT / f).is_file(), f
-    for f in ["class/oup-authoring-template.cls", "sample/oup-authoring-template.tex", "sample/reference.bib"]:  # third-party, not in git: see SOURCE.txt
-        assert (UNIT / f).is_file(), f"missing {UNIT / f}: get it as described in {UNIT / 'SOURCE.txt'}"
+    for f in ["latex/class/oup-authoring-template.cls", "latex/sample/oup-authoring-template.tex", "latex/sample/reference.bib"]:  # third-party, not in git: see SOURCE.txt
+        third_party(UNIT / f)
 
 
 HEAD = ('<meta about="#a" name="dc.creator" content="A"/><link about="#a" property="schema:affiliation" href="#o1"/><meta about="#a" property="writ:oup.marks" content="*"/>'

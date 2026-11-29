@@ -1,7 +1,7 @@
 """The two evaluation runs. Each builds papers with the engines, measures the PDFs and writes one CSV row per build.
 
 sample  a style's official sample, converted to RASH (corpus/tex2rash.py), through every engine, each compared with the reference PDF
-        compiled by the official class; plus the RASH papers of vendor/rash and compiler/test through every template (do they compile?).
+        compiled by the official class; plus the RASH papers of data/rash and tests through every template (do they compile?).
         Writes data/results/results.csv (full run only) and the metrics block of each measured style's README.
 corpus  the paper corpus (the ids in data/corpus-eval.txt, each a folder data/corpus/<id>/) through one style, ts and paged, paged measured against ts: no official PDF exists for
         these papers, so ts stands for "what LaTeX makes of the same RASH". Writes data/results/corpus-results-<style>.csv (full run only).
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import report
-from rocs.engines import COMPILERS
+from rocs.engines import COMPILERS, Rocs
 
 from .corpus.tex2rash import tex_to_rash
 from .engines import ENGINES, Build, Job
@@ -25,7 +25,7 @@ from .metrics.fingerprint import compare, fingerprint, font_diff
 from .metrics.layout import layout_diff
 from .metrics.pdf import letters, pages_px, read_words
 from .metrics.pixels import pixel_diffs, ssims
-from .paths import CLASSES, CORPUS, DATA, OUT, RESULTS, ROOT, VENDOR
+from .paths import CLASSES, CORPUS, DATA, OUT, RESULTS, ROOT, STYLES, VENDOR
 from .venues import Venue, venues
 
 SAMPLE_COLUMNS = "paper,template,compiler,compiles,pages,undefined_refs,style_score,pixel_diff,wer,cer,line_cer,lines_matched,line_end_recall,page_agree,dy_p95,ssim,size_agree,text_box_iou"
@@ -50,6 +50,18 @@ def versus(pdf: Path, a: Measured, r: Measured) -> dict:
             "ssim_by_page": ss, "layout": layout_diff(a.ws, r.ws), "fonts": font_diff(pdf, a.fp, r.fp)}
 
 
+MATH_TEX = re.compile(r"(?<!\\)\$\$?[^$]+?\$\$?|\\\(|\\\[|\\begin\{(?:equation|align|gather|multline|eqnarray|displaymath|math)\*?\}")
+
+
+def formulas(c: str, paper: Path, out: Path, name: str) -> int | None:
+    """Formulas that reach the output: math in the .tex that LaTeX compiled (halt-on-error, so all of them typeset), or KaTeX boxes Chromium printed (a katex-error is not one)."""
+    f = out / f"{name}.print.html" if c == "paged" else paper if c == "ref" else out / f"{name}.tex"
+    if not f.is_file():
+        return None
+    s = f.read_text(errors="replace")
+    return s.count('class="katex"') if c == "paged" else len(MATH_TEX.findall(re.sub(r"(?<!\\)%.*", "", s)))
+
+
 def log(line: str) -> None:
     print(line, file=sys.stderr, flush=True)
 
@@ -65,10 +77,10 @@ def sample(only: str | None = None, arg: str | None = None) -> None:
     vs = venues()
     missing = {v.id for v in vs.values() if v.missing}  # the class and the sample are third-party and not in git
     for i in sorted(missing):
-        log(f"skipping {i}: {vs[i].sample} is missing; see {vs[i].dir}/SOURCE.txt")
+        log(f"skipping {i}: {vs[i].sample} is missing; see {vs[i].dir}/latex/SOURCE.txt")
     _warn_fonts([v for v in vs.values() if v.id not in missing and (not only or only == v.id)])
     papers = sorted(_rel(f) for d in (VENDOR / "examples", VENDOR / "papers", ROOT / "tests") for f in d.glob("*.html"))
-    search = (CLASSES, VENDOR / "cls", VENDOR / "papers", VENDOR / "examples", *(d for v in vs.values() for d in v.dirs))
+    search = (CLASSES, *(STYLES / "venues" / x / "latex/class" for x in Rocs.XSLT.values()), VENDOR / "papers", VENDOR / "examples", *(d for v in vs.values() for d in v.dirs))  # the rocs engine's classes
     stem = lambda p: Path(p).name.removesuffix(".html").removesuffix(".tex")
     filt = (stem(vs[only].sample) if only in vs else "chr-sample") if only and not arg else "" if arg == "all" else arg
     templates = dict.fromkeys([*COMPILERS["ts"].templates(), *vs])
@@ -89,7 +101,7 @@ def sample(only: str | None = None, arg: str | None = None) -> None:
                     if c == "ref":
                         refs[t] = m
                     rep = versus(build.pdf, m, refs[t])
-                    rep |= {"fingerprint": m.fp, "reference": refs[t].fp}
+                    rep |= {"fingerprint": m.fp, "reference": refs[t].fp, "formulas": formulas(c, ROOT / p, out, name)}
                     (out / f"{name}.report.json").write_text(json.dumps(jsonable(rep), indent=2))
                     log(f"  pixel diff by page: {' '.join(rep['pixel_diff_by_page'])}")
                     log(f"  {name}: {', '.join(('ok  ' if ok else 'FAIL') + ' ' + k for k, ok in rep['checks'].items())}")
@@ -125,7 +137,7 @@ def _warn_fonts(vs: list[Venue]) -> None:
         for f in v.fonts:
             got = subprocess.run(["fc-match", "-f", "%{family}", f], capture_output=True, text=True).stdout.split(",")[0]
             if got.lower() != f.lower():
-                log(f'warning: {v.id}: font "{f}" is not in the container (fc-match gives "{got}"): the fonts check cannot pass; see container/Containerfile')
+                log(f'warning: {v.id}: font "{f}" is not in the container (fc-match gives "{got}"): the fonts check cannot pass; see Containerfile')
 
 
 # ---- corpus ----------------------------------------------------------------------------------------------------------------------------

@@ -7,8 +7,8 @@ import cgi
 import tempfile
 from subprocess import call
 from lxml import etree
-from .rrh import RewriteRuleHandler
-from .wl import WebLogger
+
+from .engines import latex_dir, stylesheet
 
 # Set the max size of the file uploadable. The variable outside the brackets
 # represent the limit expressed in MB.
@@ -27,46 +27,23 @@ archive_extensions = (".zip", )
 supported_extensions = wordprocessor_extensions + html_extensions + archive_extensions
 
 # Paths
-base_path = "html" + os.sep
-rash_tools = "libraries" + os.sep
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(ROOT, "web")  # index.html and static/ (web.py serves /static/ from the working directory)
+base_path = WEB + os.sep
+rash_tools = os.path.join(ROOT, "libraries", "")
 odt_to_rash_path = rash_tools + "odt2rash.jar"
 docx_to_rash_path = rash_tools + "docx2rash.jar"
-springer_lncs_xslt_file_path = rash_tools + "springer-lncs.xsl"
-acm_icps_xslt_file_path = rash_tools + "acm-icps.xsl"
-acm_journal_large_file_path = rash_tools + "acm-journal-large.xsl"
-peerj_file_path = rash_tools + "peerj.xsl"
-springer_lncs_tex_dir = rash_tools + "springer_lncs"
-acm_icps_tex_dir = rash_tools + "acm_icps"
-acm_journal_large_tex_dir = rash_tools + "acm_journal_large"
-peerj_tex_dir = rash_tools + "peerj"
+springer_lncs_venue, acm_icps_venue, acm_journal_large_venue, peerj_venue = "springer-lncs", "acm-icps", "acm-journal-large", "peerj"  # their rocs.xsl and class/ are in styles/venues/<venue>/latex
+springer_lncs_tex_dir = str(latex_dir("springer-lncs") / "class")
+acm_icps_tex_dir = str(latex_dir("acm-icps") / "class")
+acm_journal_large_tex_dir = str(latex_dir("acm-journal-large") / "class")
+peerj_tex_dir = str(latex_dir("peerj") / "class")
 
 # For rendering
 render = web.template.render(base_path)
 
-# Rewrite rules
-rewrite = RewriteRuleHandler(
-    "Redirect", [], urls
-)
-
-web_logger = WebLogger("dasplab.cs.unibo.it/rocs", "dasplab_log.txt", [
-    "REMOTE_ADDR",      # The IP address of the visitor
-    "HTTP_USER_AGENT",  # The browser type of the visitor
-    "HTTP_REFERER",     # The URL of the page that called your program
-    "HTTP_HOST",        # The hostname of the page being attempted
-    "REQUEST_URI"       # The interpreted pathname of the requested document
-                        # or CGI (relative to the document root)
-    ],
-    {"REMOTE_ADDR": ["130.136.131.15"]}  # exclude requests from this IP
-)
-
-class Redirect:
-    def GET(self, u):
-        web_logger.mes()
-        raise web.seeother(rewrite.rewrite(u))
-
 class Home:
     def GET(self):
-        web_logger.mes()
         return render.index(None)
 
 class Process:
@@ -109,10 +86,13 @@ class Process:
 
     @staticmethod
     def __create_tex(
-            cur_rash_file, xslt_file=springer_lncs_xslt_file_path, tex_dir=springer_lncs_tex_dir):
+            cur_rash_file, venue=springer_lncs_venue, tex_dir=springer_lncs_tex_dir):
         tex_file = os.path.splitext(cur_rash_file)[0] + ".tex"
+        with tempfile.NamedTemporaryFile("w", suffix=".xsl", delete=False) as x:  # outside the upload folder, which is zipped
+            x.write(stylesheet(venue))
         call(rash_tools + "call-saxon.sh -xsl:%s -s:%s -o:%s" %
-             (xslt_file, cur_rash_file, tex_file), shell=True)
+             (x.name, cur_rash_file, tex_file), shell=True)
+        os.unlink(x.name)
         if os.path.isfile(tex_file):
             if os.path.getsize(tex_file) > 0:
                 call("cp -rf %s/* %s" %
@@ -136,7 +116,6 @@ class Process:
             return cur_rash_dir
 
     def POST(self):
-        web_logger.mes()
         final_result = None
         error = None
         tmp_dir = None
@@ -186,16 +165,16 @@ class Process:
                         # Check whether the file is compliant with RASH
                         is_rash_valid = Process.__is_valid(cur_rash_file)
                         if cur_latex_style == "icps":
-                            cur_xslt = acm_icps_xslt_file_path
+                            cur_xslt = acm_icps_venue
                             cur_tex_dir = acm_icps_tex_dir
                         elif cur_latex_style == "acm-j-l":
-                            cur_xslt = acm_journal_large_file_path
+                            cur_xslt = acm_journal_large_venue
                             cur_tex_dir = acm_journal_large_tex_dir
                         elif cur_latex_style == "peerj":
-                            cur_xslt = peerj_file_path
+                            cur_xslt = peerj_venue
                             cur_tex_dir = peerj_tex_dir
                         else:
-                            cur_xslt = springer_lncs_xslt_file_path
+                            cur_xslt = springer_lncs_venue
                             cur_tex_dir = springer_lncs_tex_dir
                         tex_file = Process.__create_tex(cur_rash_file, cur_xslt, cur_tex_dir)
                         if tex_file is None:
@@ -235,6 +214,6 @@ class Process:
 
 
 def run(port=9000):
-    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # html/, static/ and libraries/ are found from the repo root
+    os.chdir(WEB)
     sys.argv = ["rocs", str(port)]
-    web.application(rewrite.get_urls(), globals()).run()
+    web.application(urls, globals()).run()

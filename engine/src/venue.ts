@@ -7,9 +7,9 @@ import { parseHTML } from "linkedom";
 import { Xslt, XmlParser } from "xslt-processor";
 import { toLaTeX, tex as escapeTex, TEMPLATES } from "./latex.ts";
 
-/** A style that exports through XSLT carries its own stylesheet: styles/src/<id>/export.xsl. No registry here. */
+/** A style that exports through XSLT carries its own stylesheet: styles/venues/<id>/latex/export.xsl. No registry here. */
 const styles = dirname(dirname(fileURLToPath(import.meta.resolve("@writeditor/styles"))));
-export const VENUES: Record<string, string> = Object.fromEntries(readdirSync(`${styles}/src`).map((id) => [id, `${styles}/src/${id}/export.xsl`]).filter(([, f]) => existsSync(f)));
+export const VENUES: Record<string, string> = Object.fromEntries(readdirSync(`${styles}/venues`).map((id) => [id, `${styles}/venues/${id}/latex/export.xsl`]).filter(([, f]) => existsSync(f)));
 export type Venue = string;
 
 /** An unknown template name; callers map it to a bad request. */

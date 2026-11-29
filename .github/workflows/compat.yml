@@ -1,0 +1,25 @@
+# Every sample paper through every style to PDF, in the evaluation container (TeX Live, Saxon). Fails when a style builds fewer sample papers than compat.json says.
+# Weekly too, since a change in ../styles reaches this table without a push here.
+name: Compatibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule: [{ cron: "0 4 * * 1" }]
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: rocs }
+      - uses: actions/checkout@v4
+        with: { repository: writeditor/styles, ref: main, path: styles }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: corepack enable && pnpm install --frozen-lockfile && (cd ../styles && pnpm install --frozen-lockfile && pnpm build)
+        working-directory: rocs
+      - run: docker build -t rocs .
+        working-directory: rocs
+      - run: docker run --rm -v "$PWD/rocs:/w" -v "$PWD/styles:/styles" -w /w -e ROCS="python3 -m rocs" --entrypoint python3 rocs scripts/compat.py --check
+      - if: always()
+        run: cat rocs/out/compat/COMPATIBILITY.md >> "$GITHUB_STEP_SUMMARY"

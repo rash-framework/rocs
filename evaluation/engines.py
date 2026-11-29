@@ -3,7 +3,7 @@
   ref    the venue's official sample, compiled by its own class: the PDF the others should look like
   ts     our compiler (the compiler package, engine ts): RASH -> LaTeX, then latexmk
   rocs   the 2017 RASH XSLT (the compiler package, engine rocs): RASH -> LaTeX, then latexmk
-  paged  the browser emulation (renderer/cli.ts): RASH -> HTML + the style's CSS -> Paged.js -> PDF, no LaTeX
+  paged  the browser emulation (engine/cli.ts pdf): RASH -> HTML + the style's CSS -> Paged.js -> PDF, no LaTeX
 
 The three LaTeX routes share one Template Method (Latex.build): write the .tex, run latexmk, keep the log only when it fails.
 """
@@ -112,7 +112,7 @@ class Paged(Engine):
 
     def build(self, job: Job) -> Build:
         job.out.mkdir(parents=True, exist_ok=True)
-        node("renderer/cli.ts", "pdf", "--style", job.style, "--out", str(job.out), "--name", job.name, "--base", str(job.base), str(job.rash))
+        node("engine/cli.ts", "pdf", "--style", job.style, "--out", str(job.out), "--name", job.name, "--base", str(job.base), str(job.rash))
         return Build(True, job.pdf)
 
 
