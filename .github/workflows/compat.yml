@@ -18,8 +18,8 @@ jobs:
         with: { node-version: 24 }
       - run: corepack enable && pnpm install --frozen-lockfile && (cd ../styles && pnpm install --frozen-lockfile && pnpm build)
         working-directory: rocs
-      - run: docker build -t rocs .
+      - run: docker build -f Containerfile -t rocs .
         working-directory: rocs
       - run: docker run --rm -v "$PWD/rocs:/w" -v "$PWD/styles:/styles" -w /w -e ROCS="python3 -m rocs" --entrypoint python3 rocs scripts/compat.py --check
-      - if: always()
+      - if: always() && hashFiles('rocs/out/compat/COMPATIBILITY.md') != ''  # no report when an earlier step failed before writing it
         run: cat rocs/out/compat/COMPATIBILITY.md >> "$GITHUB_STEP_SUMMARY"
