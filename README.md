@@ -38,7 +38,7 @@ The TypeScript is only `engine/`; everything that runs and measures it is Python
 | `docs/` | `PLAN.md` (steps, status, the style-skill method), `NEXT.md` (rocs as the one compiler) |
 | `out/` | scratch: every build and report, not in git |
 
-Needs the sibling `../styles` repo (venues).
+`engine/` installs the styles from npm (`@rash-framework/styles`); the Python side and the evaluation read the sibling `../styles` repo, which also has the third-party LaTeX classes the npm package leaves out.
 
 ## Library
 
@@ -54,6 +54,19 @@ await exportLaTeX(rashHtml, "cambridge");
 Input is a RASH document as a string. Author, affiliation, keyword and subtitle data are read from the head (RDFa `about`, `prism:keyword`, `<title>` with ` -- ` before the subtitle); the body is walked as DOM. Venue fields are `<meta property="writ:<venue>.<field>">`. A venue's XSLT (`styles/venues/<venue>/latex/export.xsl`) owns only the preamble and front matter; `toLaTeX` keeps the body and all escaping. XSLT venues need well-formed XML (RASH is).
 
 Text, URLs, ids, paths, verbatim blocks and math are sanitised so a paper cannot add LaTeX commands (see `tests/test_latex.py`). Math is a deny-list, not a parser: compile with `-no-shell-escape`.
+
+## Service
+
+What Writ runs: the same two exports over HTTP (`engine/server.ts`, port `ROCS_PORT`, default 8545), in an image of its own with Node and Chromium only:
+
+```sh
+podman build -f service.Containerfile -t rocs-service .   # or docker build
+podman run -d -p 8545:8545 rocs-service
+curl -X POST --data-binary @paper.html localhost:8545/latex            # ?template=<name>
+curl -X POST --data-binary @paper.html localhost:8545/pdf -o paper.pdf  # ?style=<id>
+```
+
+An unknown template or style is a 400 with the message. No authentication: keep it on a private network behind the app. Writ's `compose.yaml` builds it straight from this repo's git URL.
 
 ## Development
 

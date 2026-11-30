@@ -1,8 +1,6 @@
 """The tester's per-style plumbing: venue.json manifests and the new-style scaffold."""
 import json, subprocess, sys
-from evaluation.paths import ROOT
-
-STYLES = (ROOT / "node_modules/@writeditor/styles").resolve()
+from evaluation.paths import ROOT, STYLES  # the styles checkout, not the npm package
 SCAFFOLD = ROOT / "evaluation/new_style.py"
 
 

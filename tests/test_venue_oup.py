@@ -2,7 +2,9 @@
 import re
 from conftest import ROOT, has, page, tex, third_party
 
-UNIT = (ROOT / "node_modules/@writeditor/styles").resolve() / "venues/oup"
+from evaluation.paths import STYLES
+
+UNIT = STYLES / "venues/oup"
 
 
 def test_unit_ships_everything_it_needs():

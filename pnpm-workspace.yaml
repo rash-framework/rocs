@@ -3,3 +3,5 @@ packages:
 allowBuilds:
   core-js: false
   es5-ext: false
+minimumReleaseAgeExclude:
+  - "@rash-framework/styles@0.1.0"

@@ -8,7 +8,7 @@ import { Xslt, XmlParser } from "xslt-processor";
 import { toLaTeX, tex as escapeTex, TEMPLATES } from "./latex.ts";
 
 /** A style that exports through XSLT carries its own stylesheet: styles/venues/<id>/latex/export.xsl. No registry here. */
-const styles = dirname(dirname(fileURLToPath(import.meta.resolve("@writeditor/styles"))));
+const styles = dirname(fileURLToPath(import.meta.resolve("@rash-framework/styles/package.json")));
 export const VENUES: Record<string, string> = Object.fromEntries(readdirSync(`${styles}/venues`).map((id) => [id, `${styles}/venues/${id}/latex/export.xsl`]).filter(([, f]) => existsSync(f)));
 export type Venue = string;
 

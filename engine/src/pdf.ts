@@ -3,7 +3,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { STYLES, pdfMarkup } from "@writeditor/styles";
+import { STYLES, pdfMarkup } from "@rash-framework/styles";
 import { UnknownTemplateError } from "./venue.ts";
 import puppeteer from "puppeteer-core";
 import { parseHTML } from "linkedom";
@@ -11,7 +11,7 @@ import katex from "katex";
 
 const root = new URL("../../", import.meta.url).pathname;
 
-/** What a style supplies: the built stylesheet (@writeditor/styles dist/<id>.css, linked from the page, not copied into it) and, if it needs one, the markup function that wraps a RASH document in what that CSS expects. */
+/** What a style supplies: the built stylesheet (@rash-framework/styles dist/<id>.css, linked from the page, not copied into it) and, if it needs one, the markup function that wraps a RASH document in what that CSS expects. */
 export type PdfStyle = { cssFile: string; markup?: (doc: Document, o: { math: (tex: string, display: boolean) => string }) => string };
 const math = (tex: string, display: boolean) => katex.renderToString(tex, { throwOnError: false, displayMode: display });
 
@@ -103,7 +103,7 @@ export async function exportPdf(rash: string, style: PdfStyle, out: string, name
   } finally { await browser.close(); }
 }
 
-/** A style of @writeditor/styles by id (default: the paper's own `writ:style`, else rash), ready to print: its built CSS and its PDF markup. */
+/** A style of @rash-framework/styles by id (default: the paper's own `writ:style`, else rash), ready to print: its built CSS and its PDF markup. */
 // CHROMIUM, else the first usual install found (Linux, then macOS).
 const BROWSERS = ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"];
@@ -116,7 +116,7 @@ function chromium(): string {
 export function pdfStyle(rash: string, id?: string): PdfStyle {
   id ||= parseHTML(rash).document.querySelector('meta[property="writ:style"]')?.getAttribute("content") || "rash";
   if (!(id in STYLES)) throw new UnknownTemplateError(`Unknown style "${id}"; use ${Object.keys(STYLES).join(", ")}`);
-  return { cssFile: `${root}node_modules/@writeditor/styles/dist/${id}.css`, markup: pdfMarkup(id as keyof typeof STYLES) };
+  return { cssFile: `${root}node_modules/@rash-framework/styles/dist/${id}.css`, markup: pdfMarkup(id as keyof typeof STYLES) };
 }
 
 /** The PDF bytes of a paper, for a server: printed in a temporary folder that is removed after. Images must be inline (data:) or under `base`. */

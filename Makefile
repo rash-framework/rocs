@@ -108,7 +108,7 @@ validate:
 
 # serves the folder above this repo (the styles package is reached from the page too); open
 #   http://localhost:8000/$(notdir $(CURDIR))/out/<style>/paged/<sample>.<style>.paged.view.html
-# (run `make eval ARGS=<style>` first; it is the page the PDF is printed from). It links node_modules/@writeditor/styles/dist/<style>.css:
+# (run `make eval ARGS=<style>` first; it is the page the PDF is printed from). It links node_modules/@rash-framework/styles/dist/<style>.css:
 # after editing a style, `pnpm build` in ../styles and reload: no new `make eval` needed.
 view:
 	python3 -m http.server 8000 --directory ..

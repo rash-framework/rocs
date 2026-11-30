@@ -1,10 +1,8 @@
 """Third-party files are not in git, and they are required: tests and the scorer need them.
 Lists what is missing and where each one comes from; exit 1 if any is. Run by `make test` and `make eval` first."""
 import json, sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-STYLES = (ROOT / "node_modules/@writeditor/styles").resolve()
+from paths import ROOT, STYLES  # the styles checkout: the npm package has no venue.json, class/ or samples
 required = [(ROOT / "tests/chr-sample.html", ROOT / "tests/SOURCE.txt")]
 for m in sorted(STYLES.glob("venues/*/latex/venue.json")):
     required.append((m.parent / json.loads(m.read_text())["sample"], m.parent / "SOURCE.txt"))

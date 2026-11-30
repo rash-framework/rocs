@@ -2,7 +2,9 @@
 import re
 from conftest import ROOT, has, page, tex, third_party
 
-UNIT = (ROOT / "node_modules/@writeditor/styles").resolve() / "venues/arxiv"  # the unit lives in the styles package
+from evaluation.paths import STYLES
+
+UNIT = STYLES / "venues/arxiv"  # the unit lives in the styles repo (its sources and class/ are not in the npm package)
 
 
 def test_unit_ships_everything_it_needs():

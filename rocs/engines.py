@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SAXON = str(ROOT / "libraries/lib/saxon9he.jar")  # bundled, so no system Saxon is needed
-STYLES = next((p.resolve() for p in (ROOT / "node_modules/@writeditor/styles", ROOT.parent / "styles") if p.is_dir()), ROOT.parent / "styles")  # each venue's rocs.xsl and class/; the sibling repo when node_modules is not installed
+STYLES = next((p.resolve() for p in (ROOT.parent / "styles", ROOT / "node_modules/@rash-framework/styles") if p.is_dir()), ROOT.parent / "styles")  # each venue's rocs.xsl and class/: the sibling repo first (the npm package leaves out the third-party class/ files)
 XSLT_LIB = ROOT / "libraries/include"  # the RASH body -> LaTeX templates every venue's rocs.xsl uses
 SHARED = ("container", "block", "milestone", "inline", "table", "named_templates")
 

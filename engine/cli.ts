@@ -1,4 +1,4 @@
-// The compiler's node entry point. Called by the Python front (python3 -m rocs); Writ imports src/index.ts directly.
+// The compiler's node entry point. Called by the Python front (python3 -m rocs). Apps call rocs over HTTP instead: engine/server.ts.
 //   node engine/cli.ts [--template <name>] [file.html]                                          LaTeX on stdout (template default: the paper's writ:style, else rash)
 //   node engine/cli.ts --list                                                                   the template names, as a JSON array
 //   node engine/cli.ts pdf --style <id> --out <dir> --name <name> [--base <dir>] [file.html]     the browser route: <out>/<name>.pdf (+ .print.html, .view.html) by Paged.js
