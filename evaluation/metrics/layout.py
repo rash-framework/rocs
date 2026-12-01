@@ -4,7 +4,9 @@ Lengths and letters are UTF-16 code units, as in the first (TypeScript) implemen
 The dynamic programs keep its tie-breaking: each row is filled at once with a running minimum, which is exact because an insertion has a
 constant cost (d[i][j] = min(base[j], d[i][j-1] + G) = min over t <= j of base[t] + (j - t) G).
 """
+import difflib
 import math
+from collections import Counter
 
 import numpy as np
 
@@ -113,6 +115,30 @@ def line_diff(a: list[Word], r: list[Word]) -> dict:
     return {"lines_matched": fixed(matched / (m or 1), 3), "line_cer": fixed(wrong / (int(lr.sum()) or 1), 3)}
 
 
+def flow_cer(a: list[str], r: list[str], k: int = 8, share: float = 0.8) -> tuple[int, int]:
+    """Letter edits with floats allowed to move: a block of >= k words dropped in one place and added in another, sharing >= `share` of
+    its words in any order (a table read row- vs column-wise), counts as moved; only its word difference is charged.
+    Returns (letters wrong, letters moved), both in reference letters."""
+    ops = difflib.SequenceMatcher(None, r, a, autojunk=False).get_opcodes()
+    gone = [(i1, i2) for t, i1, i2, _, _ in ops if t in ("delete", "replace") and i2 - i1 >= k]
+    new = [(j1, j2) for t, _, _, j1, j2 in ops if t in ("insert", "replace") and j2 - j1 >= k]
+    keep_r, keep_a, moved, wrong = [True] * len(r), [True] * len(a), 0, 0
+    for i1, i2 in gone:
+        bag = Counter(r[i1:i2])
+        best = max(new, key=lambda s: sum((Counter(a[s[0] : s[1]]) & bag).values()), default=None)
+        if best is None:
+            continue
+        other = Counter(a[best[0] : best[1]])
+        if sum((other & bag).values()) < share * max(i2 - i1, best[1] - best[0]):
+            continue
+        new.remove(best)
+        keep_r[i1:i2], keep_a[best[0] : best[1]] = [False] * (i2 - i1), [False] * (best[1] - best[0])
+        moved += sum(_len(w) for w in r[i1:i2])
+        wrong += sum(_len(w) for w in ((bag - other) + (other - bag)).elements())
+    rest = lambda ws, keep: "".join(w for w, x in zip(ws, keep) if x)
+    return wrong + lev(rest(a, keep_a), rest(r, keep_r)), moved
+
+
 def _q(xs: list[float], p: float) -> float:
     return sorted(xs)[min(len(xs) - 1, math.floor(len(xs) * p))] if xs else math.nan
 
@@ -152,11 +178,15 @@ def layout_diff(a: list[Word], r: list[Word]) -> dict:
     ma, mr = _mode([_half(x.h) for x in a]), _mode([_half(x.h) for x in r])
     size_ok = sum(abs(x.h / ma - y.h / mr) <= 0.05 for x, y in same)
     ious = [_iou(_box(a, p), _box(r, p)) for p in range(max(a[-1].page if a else -1, r[-1].page if r else -1) + 1)]
+    n_letters, flow = sum(_len(x.t) for x in r) or 1, flow_cer([x.t for x in a], [x.t for x in r])
     return {
         "size_agree": _f(size_ok / len(same) * 100) / 100 if same else math.nan,
         "text_box_iou": _f(sum(ious) / len(ious) * 100) / 100 if ious else math.nan,
         # cer: letters only, no word boundaries: unaffected by letter-spaced listings
         "cer": fixed(lev("".join(x.t for x in a), "".join(x.t for x in r)) / (sum(_len(x.t) for x in r) or 1), 3),
+        # cer_flow: cer with whole floats free to move; moved: the letters that did, so placement still shows
+        "cer_flow": fixed(flow[0] / n_letters, 3),
+        "moved": fixed(flow[1] / n_letters, 3),
         **line_diff(a, r),
         "wer": _f(int(d[n, m]) / m * 100) / 100 if m else math.nan,
         "line_end_recall": _f(sum(x.eol for x, _ in ends) / len(ends) * 100) / 100 if ends else math.nan,

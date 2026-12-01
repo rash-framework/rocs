@@ -2,8 +2,8 @@
 # Not the evaluation toolchain (that is Containerfile, with TeX, Python and Java): Node and Chromium only.
 FROM docker.io/library/node:24-alpine
 RUN corepack enable && corepack prepare pnpm@12.23.0 --activate
-# PDF: headless Chromium (at /usr/bin/chromium, the default rocs looks for); Liberation stands in for Times, Arial and Courier.
-RUN apk add --no-cache chromium font-liberation
+# PDF: headless Chromium (at /usr/bin/chromium, the default rocs looks for); Liberation stands in for Times, Arial and Courier, URW Nimbus Roman for the Times that LaTeX classes set (ptm).
+RUN apk add --no-cache chromium font-liberation font-urw-base35
 WORKDIR /rocs
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # shortcut: dev dependencies included, since the PDF route needs the optional peers (puppeteer-core, pagedjs, katex) that only devDependencies install.

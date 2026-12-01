@@ -104,7 +104,7 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
       labels.set(at, bibLabel(c));
     } catch {}
   }
-  for (const li of dom.querySelectorAll("li[id]")) {
+  for (const li of dom.querySelectorAll('li[id], [role="doc-endnote"][id]')) { // older RASH writes a note as <section role="doc-endnote">
     const id = li.getAttribute("id")!, role = li.getAttribute("role");
     if (role === "doc-biblioentry") { bibIds.add(id); if (csl.has(id)) keys.set(id, csl.get(id)!); }
     if (role === "doc-endnote") notes.set(id, li);

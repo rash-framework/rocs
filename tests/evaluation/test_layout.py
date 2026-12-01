@@ -26,3 +26,12 @@ def test_moved_line_costs_nothing():
 
 def test_missing_line_costs():
     assert line_diff(words([["documentclass", "parameter"], ["last", "line"]]), REF)["lines_matched"] < 1
+
+
+def test_moved_float_read_in_another_order_is_not_charged_twice():
+    from evaluation.metrics.layout import flow_cer
+    body, table = [f"w{i}" for i in range(30)], [f"cell{i}" for i in range(10)]
+    ref, ours = body[:10] + table + body[10:], body[:25] + table[::-1] + body[25:]
+    wrong, moved = flow_cer(ours, ref)
+    assert wrong == 0 and moved == sum(len(w) for w in table)
+    assert flow_cer(body[:10] + body[11:], body) == (len("w10"), 0)  # a dropped word is still an edit

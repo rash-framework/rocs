@@ -29,7 +29,7 @@ from .paths import CLASSES, CORPUS, DATA, OUT, RESULTS, ROOT, STYLES, VENDOR
 from .venues import Venue, venues
 
 SAMPLE_COLUMNS = "paper,template,compiler,compiles,pages,undefined_refs,style_score,pixel_diff,wer,cer,line_cer,lines_matched,line_end_recall,page_agree,dy_p95,ssim,size_agree,text_box_iou"
-CORPUS_COLUMNS = "paper,style,ts_ok,paged_ok,ts_pages,paged_pages,wer,cer,line_cer,lines_matched,line_end_recall,page_agree,dx_med,dy_med,dy_p95,ssim,pixel_diff_p1,size_agree,text_box_iou,fonts_missing,ts_word_recall,paged_word_recall"
+CORPUS_COLUMNS = "paper,style,ts_ok,paged_ok,ts_pages,paged_pages,wer,cer,cer_flow,moved,line_cer,lines_matched,line_end_recall,page_agree,dx_med,dy_med,dy_p95,ssim,pixel_diff_p1,size_agree,text_box_iou,fonts_missing,ts_word_recall,paged_word_recall"
 
 
 class Measured(NamedTuple):
@@ -177,7 +177,7 @@ def _corpus_row(v: Venue, pid: str, file: Path) -> str:
     ok = {r: r in builds and builds[r].ok for r in jobs}
     row = f"{pid},{v.id},{js(ok['ts'])},{js(ok['paged'])},"
     if not all(ok.values()):
-        return row + "," * 17
+        return row + "," * 19
     a, r = measure(builds["paged"].pdf), measure(builds["ts"].pdf)
     rep = versus(builds["paged"].pdf, a, r)
     # does each PDF still hold the paper's words? (the RASH text without its formulas: both paths could lose the same block)
@@ -185,7 +185,7 @@ def _corpus_row(v: Venue, pid: str, file: Path) -> str:
     (out / "report.json").write_text(json.dumps(jsonable({"layout": rep["layout"], "ssim_by_page": rep["ssim_by_page"], "pixel_diff_by_page": rep["pixel_diff_by_page"],
                                                           "fonts": rep["fonts"], "checks": rep["checks"], "words_in_source": len(src)}), indent=1))
     L = rep["layout"]
-    cells = [builds["ts"].pages, builds["paged"].pages, *(L[k] for k in ("wer", "cer", "line_cer", "lines_matched", "line_end_recall", "page_agree", "dx_med", "dy_med", "dy_p95")),
+    cells = [builds["ts"].pages, builds["paged"].pages, *(L[k] for k in ("wer", "cer", "cer_flow", "moved", "line_cer", "lines_matched", "line_end_recall", "page_agree", "dx_med", "dy_med", "dy_p95")),
              rep["ssim"], rep["pixel_diff_by_page"][0], L["size_agree"], L["text_box_iou"], f'"{" ".join(rep["fonts"]["missing"])}"',
              fixed_str(_recall(src, r.ws), 3), fixed_str(_recall(src, a.ws), 3)]
     return row + ",".join(map(js, cells))

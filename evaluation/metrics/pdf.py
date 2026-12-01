@@ -1,4 +1,5 @@
 """What poppler reads out of a PDF: page count, words with their boxes, every page as grey pixels."""
+import html
 import re
 import subprocess
 import tempfile
@@ -57,15 +58,16 @@ def letters(s: str) -> str:
 
 
 def read_words(pdf: Path) -> list[Word]:
-    """Words (letters only) in extraction order, with their page and whether each ends a line (the next word is lower, or not to its right)."""
+    """Words (letters only) in extraction order, with their page and whether each ends a line: the next word's middle is outside this word's
+    height, or it starts left of this word. Not top-to-top or end-to-start: TeX's raised A in LaTeX, its kerning and Courier's taller boxes made false line ends."""
     ws = []
     for i, page in enumerate(read_pages(pdf)):
         for w in page.words:
-            w.page, w.t = i, letters(w.t)
+            w.page, w.t = i, letters(html.unescape(w.t))  # else &apos; leaves "apos" in the word
             if w.t:
                 ws.append(w)
     for w, nxt in zip(ws, ws[1:] + [None]):
-        w.eol = nxt is None or nxt.page != w.page or nxt.y0 - w.y0 > 3 or nxt.x0 < w.x1
+        w.eol = nxt is None or nxt.page != w.page or not w.y0 <= (nxt.y0 + nxt.y1) / 2 <= w.y1 or nxt.x0 < w.x0
     return ws
 
 

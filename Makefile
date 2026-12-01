@@ -12,6 +12,7 @@
 # make eval-build  the container the evaluation runs in (LaTeX, poppler, Chromium, Saxon)
 # make eval        python3 -m evaluation sample in the container; ARGS="arxiv" for one style (see README.md)
 # make corpus      python3 -m evaluation corpus in the container; ARGS="arxiv [paper ...]"
+# make diff        line by line diff of corpus PDFs, score and first difference per paper; ARGS="arxiv [paper ...] [--images]"
 # make report      paper/ircdl/ tables from data/results/; ARGS="arxiv"
 # make new-style ID=<id> NAME="<Name>"   scaffold a style folder in ../styles
 VENV := .venv
@@ -20,7 +21,7 @@ ROCS := $(VENV)/bin/python -m rocs
 SMOKE := out/smoke
 CONTAINER := podman run --rm --entrypoint "" -v $(CURDIR):/w:Z -v $(abspath ../styles):/styles:Z -w /w rocs
 
-.PHONY: build setup convert pdf check import styles smoke serve test typecheck eval-build eval corpus corpus-fetch report validate view new-style check-third-party compat clean
+.PHONY: build setup convert pdf check import styles smoke serve test typecheck eval-build eval corpus diff corpus-fetch report validate view new-style check-third-party compat clean
 
 $(PYTEST): requirements.txt requirements-dev.txt
 	python3 -m venv $(VENV)
@@ -75,6 +76,7 @@ node_modules: package.json
 	touch $@
 
 test: check-third-party $(PYTEST) node_modules
+	node --test engine/src/*.test.ts
 	$(PYTEST) -q tests
 
 # the class files and samples are third-party, not in git, and required (see each SOURCE.txt)
@@ -96,6 +98,9 @@ corpus-fetch:
 
 corpus:
 	$(CONTAINER) python3 -m evaluation corpus $(ARGS)
+
+diff:
+	$(CONTAINER) python3 -m evaluation.diagnose.pagediff $(ARGS)
 
 eval: check-third-party
 	$(CONTAINER) python3 -m evaluation sample $(ARGS)

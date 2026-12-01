@@ -60,7 +60,7 @@ def _report(v: Venue, role: str) -> dict | None:
 
 # ---- the paper -------------------------------------------------------------------------------------------------------------------------
 
-TABLE = [("wer", "Word error rate"), ("cer", "Character error rate"), ("line_cer", "Line CER"), ("lines_matched", "Lines matched"),
+TABLE = [("wer", "Word error rate"), ("cer", "Character error rate"), ("cer_flow", "CER, floats free to move"), ("moved", "Letters in moved floats"), ("line_cer", "Line CER"), ("lines_matched", "Lines matched"),
          ("line_end_recall", "Line ends kept"), ("page_agree", "Same page"), ("dy_p95", "dy p95 (pt)"), ("ssim", "SSIM"),
          ("size_agree", "Same font size"), ("text_box_iou", "Text box IoU"), ("paged_word_recall", "Word recall (paged)")]
 

@@ -34,14 +34,15 @@ def _norm(ws: list[Word]) -> str:
 
 
 _TIMES = re.compile(r"^(NimbusRomNo9L|NimbusRoman|LiberationSerif|TimesNewRoman.*)$")
+_TT = re.compile(r"^(SFTT\d+|CMTT\d+|LMMono\w*)$")  # Computer Modern Typewriter: EC (cm-super), OT1, and Latin Modern's copy
 
 
 def font_names(pdf: Path) -> list[str]:
     """Font families. The container's poppler (22.12) prints Chromium's Type 3 fonts as [none], so the /FontName entries in the file are
-    read too. Nimbus Roman No9 L (LaTeX), Nimbus Roman and Liberation Serif are metric-compatible Times clones, compared as one family."""
+    read too. Nimbus Roman No9 L (LaTeX), Nimbus Roman and Liberation Serif are metric-compatible Times clones, compared as one family; so are the Computer Modern Typewriter fonts."""
     listed = [re.split(r"\s+", line)[0] for line in run("pdffonts", pdf).split("\n")[2:]]
     named = re.findall(r"/FontName\s*/([^\s/>\]]+)", pdf.read_bytes().decode("latin1"))
-    clean = lambda f: _TIMES.sub("Times", re.sub(r"-.*", "", re.sub(r"^[A-Z]{6}\+", "", f)))
+    clean = lambda f: _TT.sub("Typewriter", _TIMES.sub("Times", re.sub(r"-.*", "", re.sub(r"^[A-Z]{6}\+", "", f))))
     return sorted({clean(f) for f in listed + named if f and f != "[none]"})
 
 

@@ -505,8 +505,8 @@ def tex_to_rash(tex_path: str, style: str) -> str:
         lab, cap = arg(s, "label"), caption(s)
         cls = " ".join(x for x in ["wide" if star else "", "sideways" if sideways else ""] if x)
         if name == "figure" and not re.search(r"\\includegraphics", s):  # a grey placeholder drawn with \rule: a block of that size
-            r = re.search(r"\\rule\{([^}]*)\}\{([^}]*)\}", s)
-            w = r[1] if re.fullmatch(r"[0-9.]+pt", r[1] if r else "") else "100%"
+            r = re.search(r"\\rule(?:\[[^\]]*\])?\{([^}]*)\}\{([^}]*)\}", s)  # \rule[raise]{width}{height}
+            w = r[1] if re.fullmatch(r"[0-9.]+(pt|cm|mm|in)", r[1] if r else "") else "100%"
             return f'<figure id="{id_(lab)}"{props(cls)}><div class="ph" style="width:{w};height:{r[2] if r else "37pt"}"></div><figcaption>{inl(cap)}</figcaption></figure>'
         if name == "figure":
             g = re.search(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]*)\}", s)
