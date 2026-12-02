@@ -334,7 +334,12 @@ export function mark(rash: string): string {
       } else if (c.nodeType === 1) {
         const el = c as Element;
         if (el.matches(skip)) { if (el.matches('[role="math"]')) el.before(span()); continue; }
-        if (el.localName === "a") { if (!bib.has((el.getAttribute("href") ?? "").slice(1))) el.before(span()); continue; } // a citation: the markup rewrites its brackets around it
+        if (el.localName === "a") {
+          const href = el.getAttribute("href") ?? "";
+          // an external link with its own text is marked inside (\\href{..}{text} takes breaks); a citation (the markup rewrites its brackets), a cross-reference or a bare URL stays one unit
+          if (!href.startsWith("#") && el.textContent?.trim() !== href) walk(el); else if (!bib.has(href.slice(1))) el.before(span());
+          continue;
+        }
         walk(el);
       }
     }
@@ -383,7 +388,7 @@ export function planFromMarks(ms: Mark[]): FloatOp[] {
 
 /** In the page: where Paged.js broke lines and pages before the marked words, and where each figure went (by which word, top/bottom/here/float page). */
 export const pagedLayout = () => {
-  const brk: Record<string, string> = {}, at: Record<string, [string, string]> = {}, seen = new Set<string>();
+  const brk: Record<string, string> = {}, at: Record<string, [string, string]> = {}, hy: Record<string, [string, string]> = {}, seen = new Set<string>();
   const pg = (e: Element) => +((e.closest(".pagedjs_page") as HTMLElement)?.dataset.pageNumber ?? 0);
   const box = (w: Element) => { const t = w.nextSibling; if (t?.nodeType !== 3 || !t.textContent) return w.getBoundingClientRect(); const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, 1); return r.getBoundingClientRect(); };
   const ws = [...document.querySelectorAll<HTMLElement>("span[data-w]")].filter((w) => !seen.has(w.dataset.w!) && seen.add(w.dataset.w!));
@@ -398,6 +403,20 @@ export const pagedLayout = () => {
     const atLine = lone || Math.abs(r.left - (b.getBoundingClientRect().left + parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth))) < 1;
     if (prev && p !== prev.p && (start || atLine)) brk[k] = start ? "page" : "pageline"; // a line that goes on after a hyphen is left to LaTeX
     else if (prev && !start && atLine && r.top > prev.top + 1) brk[k] = "line";
+    // a word the browser hyphenated at the end of a line, or of a page: its first part, so LaTeX breaks the word there too
+    const t = w.nextSibling, word = t?.nodeType === 3 ? /^\S+/.exec(t.textContent!)?.[0] : undefined;
+    if (t && word && !lone) {
+      const rs = document.createRange(), top = (i: number) => { rs.setStart(t, i); rs.setEnd(t, i + 1); return rs.getBoundingClientRect().top; };
+      const i = Array.from(word, (_, j) => j).findIndex((j) => j > 0 && top(j) > top(0) + 1), clean = (x: string) => x.replace(/[\u00ad\u2010\u2011-]+$/, "").replace(/\u00ad/g, "");
+      if (i > 0) hy[k] = [clean(word.slice(0, i)), "line"];
+      else if (word === t.textContent && !t.nextSibling) { // the word ends the piece: Paged.js cut the paragraph inside it when the next piece goes on with no space
+        const next = b.dataset.ref && [...document.querySelectorAll(`[data-split-from="${b.dataset.ref}"]`)].find((x) => pg(x) === pg(w) + 1);
+        const last = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n: Node | null, l: Node | null = null; while ((n = last.nextNode())) if (n.textContent) l = n;
+        const first = next && document.createTreeWalker(next, NodeFilter.SHOW_TEXT); let f: Node | null = null; while (first && (f = first.nextNode()) && !f.textContent);
+        const m = next && next.querySelector("span[data-w]");
+        if (l === t && f && /^\S/.test(f.textContent!) && (!m || m.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_PRECEDING)) hy[k] = [clean(word), "pageline"];
+      }
+    }
     const q = pages.get(p); if (q) q.bottom = r.bottom; else pages.set(p, { first: k, top: r.top, bottom: r.bottom });
     prev = { p, top: r.top };
   }
@@ -409,16 +428,22 @@ export const pagedLayout = () => {
     else if (r.top >= q.bottom - 1) at[k] = [q.first, "b!"];
     else at[k] = [ws.find((w) => pg(w) === p && f.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)?.dataset.w ?? q.first, "H"];
   }
-  return { brk, at };
+  return { brk, at, hy };
 };
 // Lets LaTeX follow the forced breaks: any line may stretch, floats may fill a page, a page may run long (latex.ts BREAKS); [H] needs float. \rocsw/\rocsf are no-ops unless MARKS defines them.
-export const LAYOUT = `\\usepackage{float}\\tolerance=10000\\hbadness=10000\\renewcommand{\\topfraction}{1}\\renewcommand{\\bottomfraction}{1}\\renewcommand{\\textfraction}{0}\\renewcommand{\\floatpagefraction}{0.01}
+export const LAYOUT = `\\usepackage{float}\\usepackage{xurl}\\tolerance=10000\\hbadness=10000\\renewcommand{\\topfraction}{1}\\renewcommand{\\bottomfraction}{1}\\renewcommand{\\textfraction}{0}\\renewcommand{\\floatpagefraction}{0.01}
 \\setcounter{topnumber}{9}\\setcounter{bottomnumber}{9}\\setcounter{totalnumber}{20}\\raggedbottom\\AtBeginDocument{\\enlargethispage{10\\baselineskip}}\\providecommand\\rocsw[1]{}\\providecommand\\rocsf[1]{}
 `;
 /** LaTeX that breaks lines and pages, and places floats, where Paged.js did (pagedLayout on the marked paper): the browser's layout is the master. */
 export async function layoutTeX(marked: string, lay: ReturnType<typeof pagedLayout>, id: string): Promise<string> {
   const doc = parseHTML(marked).document;
   for (const w of doc.querySelectorAll("span[data-w]")) { const b = lay.brk[w.getAttribute("data-w")!]; if (b) w.setAttribute("data-brk", b); }
+  for (const w of doc.querySelectorAll("span[data-w]")) { // a word broken with a hyphen: the break goes inside it (latex.ts data-h)
+    const h = lay.hy?.[w.getAttribute("data-w")!], t = w.nextSibling;
+    if (!h || t?.nodeType !== 3 || !h[0] || !t.textContent!.startsWith(h[0]) || /^\s/.test(t.textContent!.slice(h[0].length))) continue;
+    const e = doc.createElement("span"); e.setAttribute("data-h", h[1]);
+    t.textContent = t.textContent!.slice(h[0].length); t.before(doc.createTextNode(h[0]), e);
+  }
   for (const f of doc.querySelectorAll("figure[data-f]")) { const a = lay.at[f.getAttribute("data-f")!]; if (a) { f.setAttribute("data-at", a[0]); f.setAttribute("data-place", a[1]); } }
   return (await exportLaTeX(doc.toString(), id)).replace("\\begin{document}", LAYOUT + "\\begin{document}");
 }

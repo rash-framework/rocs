@@ -144,7 +144,8 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
       case "strong": case "b": return `\\textbf{${inline(e)}}`;
       case "sup": return `\\textsuperscript{${inline(e)}}`;
       case "sub": return `\\textsubscript{${inline(e)}}`;
-      case "span": if (e.hasAttribute("data-w")) { // a position mark (pdf.ts: LaTeX's pages for Paged.js), and where Paged.js broke a line or page (layoutTeX)
+      case "span": if (e.hasAttribute("data-h")) return `-${BREAKS[e.getAttribute("data-h")!] ?? ""}`; // the browser hyphenated the word here (layoutTeX)
+        if (e.hasAttribute("data-w")) { // a position mark (pdf.ts: LaTeX's pages for Paged.js), and where Paged.js broke a line or page (layoutTeX)
         const k = texId(e.getAttribute("data-w")!);
         return `${BREAKS[e.getAttribute("data-brk") ?? ""] ?? ""}${[...e.ownerDocument.querySelectorAll(`figure[data-at="${k}"]`)].map(placed).join("")}\\rocsw{${k}}`;
       }
