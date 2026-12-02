@@ -59,26 +59,28 @@ export function softHyphens(html: string): string {
 export type Item =
   | { t: "box"; w: number }
   | { t: "glue"; w: number; y: number; z?: number; k?: [string, number, number] }
-  | { t: "pen"; w: number; p: number; f: boolean; soft?: boolean; k?: [string, number, number]; kind?: "shy" | "hy" | "dash" | "wbr" };
-export type Para = { n: string; first: number; width: number; items: Item[]; dups: [string, number, number][]; lens: Record<string, number> };
-/** The source edits of one paragraph: [data-n, offset, letters removed, text inserted]; offset -1 removes the element. lens guards that the text is the one measured. */
+  | { t: "pen"; w: number; p: number; f: boolean; soft?: boolean; k?: [string, number, number]; kind?: "shy" | "hy" | "dash" | "wbr" }
+  | { t: "mark"; w: 0; m: string }; // where a LaTeX position mark (<span data-w>) sits: before a word
+export type Para = { n: string; first: number; width: number; items: Item[]; dups: [string, number, number][]; own: Record<string, string> };
+/** The source edits of one paragraph: [data-n, offset, letters removed, text inserted]; offset -1 removes the element. own: each element's own text as measured, which the offsets count in. */
 /** last: where the last line starts ([data-n, offset] of the break before it), null if the paragraph is one line, absent if unknown (a <wbr> break). */
-export type Breaks = { n: string; lens: Record<string, number>; edits: [string, number, number, string][]; last?: [string, number] | null };
+export type Breaks = { n: string; own: Record<string, string>; edits: [string, number, number, string][]; last?: [string, number] | null };
 
 const INF = 10000;
 /** TeX's paragraph builder: the break positions (item indices) of least total demerits, or null if no set of lines fits `tol`. */
-export function knuthPlass(items: Item[], first: number, width: number, tol: number, hyph: boolean): number[] | null {
+/** `only`: the item indices that may break (LaTeX's own lines); then no line is dropped for being overfull, as TeX set it so. */
+export function knuthPlass(items: Item[], first: number, width: number, tol: number, hyph: boolean, only?: Set<number>): number[] | null {
   type Node = { at: number; line: number; fit: number; w: number; y: number; z: number; d: number; flagged: boolean; prev: Node | null };
   let active: Node[] = [{ at: -1, line: 0, fit: 1, w: 0, y: 0, z: 0, d: 0, flagged: false, prev: null }];
   let W = 0, Y = 0, Z = 0;
   for (let b = 0; b < items.length; b++) {
     const it = items[b];
-    const legal = it.t === "glue" ? items[b - 1]?.t === "box" : it.t === "pen" && it.p < INF && (hyph || !it.soft);
+    const legal = only ? only.has(b) || (it.t === "pen" && it.p <= -INF) : it.t === "glue" ? items[b - 1]?.t === "box" : it.t === "pen" && it.p < INF && (hyph || !it.soft);
     if (legal) {
       const pen = it.t === "pen" ? it : null, forced = !!pen && pen.p <= -INF, best: Node[] = [];
       active = active.filter((a) => {
         const w = W - a.w + (pen?.w ?? 0), y = Y - a.y, z = Z - a.z, l = (a.line ? width : first) - 0.25; // a quarter px spare: Chromium's widths round differently
-        if (w - z > l) return false; // overfull even at the narrowest, for good: lines only get longer
+        if (!only && w - z > l) return false; // overfull even at the narrowest, for good: lines only get longer
         const r = w > l ? (l - w) / z : y > 0 ? (l - w) / y : w === l ? 0 : Infinity, bad = Math.min(INF, 100 * Math.abs(r) ** 3);
         if (bad <= tol) {
           const p = pen?.p ?? 0, fl = !!pen?.f, fit = r > 1 ? 3 : r > 0.5 ? 2 : r >= -0.5 ? 1 : 0;
@@ -107,16 +109,41 @@ export function knuthPlass(items: Item[], first: number, width: number, tol: num
   return out;
 }
 
-/** Each paragraph's breaks as TeX would choose them (\pretolerance 100 without hyphens, then \tolerance 200, then any badness), as source edits. */
-export function planBreaks(paras: Para[]): Breaks[] {
-  return paras.flatMap(({ n, first, width, items, dups, lens }) => {
-    while (items.at(-1)?.t === "glue") items = items.slice(0, -1); // the space before the paragraph's end is no break
+/** Where LaTeX set each marked word: its line (page and baseline) and x, in sp. */
+export type TexWords = Map<string, { line: string; x: number }>;
+
+/** The breaks LaTeX took in a paragraph, from its marks: between two marked words on different lines lies one break. If the second word starts
+ * its line (at the paragraph's left edge), it is the space before it; else LaTeX broke inside the words between (a hyphen, or a line that opens
+ * with an unmarked citation): any break there but that space, the paragraph builder picks. Undefined if the paragraph has no marks. */
+export function texOnly(items: Item[], tex: TexWords): Set<number> | undefined {
+  const ms = items.flatMap((it, i) => (it.t === "mark" && tex.has(it.m) ? [{ i, ...tex.get(it.m)! }] : []));
+  if (!ms.length) return undefined;
+  const left = Math.min(...ms.slice(1).map((m) => m.x)), only = new Set<number>();
+  for (let j = 1; j < ms.length; j++) {
+    const a = ms[j - 1], b = ms[j];
+    if (a.line === b.line) continue;
+    const g = items[b.i - 1]?.t === "glue" ? b.i - 1 : -1;
+    if (g >= 0 && b.x <= left + 3 * 65536) { only.add(g); continue; } // within 3pt of the left edge: microtype hangs an opening quote ~1.3pt into the margin, and a syllable is wider
+    for (let i = a.i + 1; i < b.i; i++) if (i !== g && (items[i].t === "glue" || items[i].t === "pen")) only.add(i);
+  }
+  return only;
+}
+
+/** Each paragraph's breaks as TeX would choose them (\pretolerance 100 without hyphens, then \tolerance 200, then any badness), as source edits.
+ * With `tex`, a marked paragraph takes LaTeX's own lines instead. */
+export function planBreaks(paras: Para[], tex?: TexWords): Breaks[] {
+  return paras.flatMap(({ n, first, width, items, dups, own }) => {
+    while (items.at(-1)?.t === "glue" || items.at(-1)?.t === "mark") items = items.slice(0, -1); // the space before the paragraph's end is no break
     const all: Item[] = [...items, { t: "glue", w: 0, y: 1e6 }, { t: "pen", w: 0, p: -INF, f: false }]; // \parfillskip, the end
-    const at = knuthPlass(all, first, width, 100, false) ?? knuthPlass(all, first, width, 200, true) ?? knuthPlass(all, first, width, INF, true);
+    const only = tex && texOnly(items, tex);
+    const one = items.reduce((w, it) => w + (it.t === "pen" ? 0 : it.w), 0) <= first; // fits on one line
+    const tx = only && knuthPlass(all, first, width, INF, true, only);
+    // LaTeX's lines, unless they would make a long paragraph one unbreakable line (marks misread)
+    const at = (tx && (tx.length || one) ? tx : null) || (knuthPlass(all, first, width, 100, false) ?? knuthPlass(all, first, width, 200, true) ?? knuthPlass(all, first, width, INF, true));
     if (!at) return []; // a word wider than the line: left to the browser
     const chosen = new Set(at), edits: Breaks["edits"] = dups.map(([k, o, l]) => [k, o, l, ""]); // a space the browser collapsed into the one before
     items.forEach((it, i) => {
-      if (chosen.has(i) || it.t === "box" || !it.k) return;
+      if (chosen.has(i) || it.t === "box" || it.t === "mark" || !it.k) return;
       const [k, o, l] = it.k;
       if (it.t === "glue") edits.push([k, o, l, " "]);
       else if (it.kind === "shy") edits.push([k, o, l, ""]);
@@ -129,7 +156,7 @@ export function planBreaks(paras: Para[]): Breaks[] {
     // the last line goes back to the font's space only if it fits so (TeX may have shrunk it too)
     const tail = items.slice(at.length ? at.at(-1)! + 1 : 0).reduce((w, it) => w + (it.t === "pen" ? 0 : it.w), 0);
     if (tail > (at.length ? width : first) - 0.25) last = undefined;
-    return [{ n, lens, edits, last }];
+    return [{ n, own, edits, last }];
   });
 }
 
@@ -146,11 +173,13 @@ export const measureLines = (): Para[] => {
     if (seen.has(n) || ps.textAlign !== "justify" || !(li || /^(block|list-item)$/.test(cs.display)) || pseudo(el) || el.closest("table")) continue; // a table cell's width is set by its text: unbreakable lines would widen it
     if ([...el.querySelectorAll("*")].some((c) => !getComputedStyle(c).display.startsWith("inline") && !c.closest(".katex"))) continue; // blocks inside: their own paragraphs are measured
     seen.add(n);
-    const items: Item[] = [], dups: Para["dups"] = [], off: Record<string, number> = {};
+    const items: Item[] = [], dups: Para["dups"] = [], off: Record<string, string> = {};
     let last: "start" | "box" | "glue" = "start", bad = false;
     const text = (t: Text) => {
-      const e = t.parentElement!, k = e.dataset.n, s = getComputedStyle(e), str = t.data, base = k ? off[k] ?? 0 : 0;
-      if (k) off[k] = base + str.length;
+      const e = t.parentElement!, k = e.dataset.n, s = getComputedStyle(e), base = k ? off[k]?.length ?? 0 : 0;
+      // a word cut across pages: Paged.js appended a hyphen (hyphenateAtBreak) that is not in the source
+      const str = e.classList.contains("pagedjs_hyphen") && t.data.endsWith("‑") ? t.data.slice(0, -1) : t.data;
+      if (k) off[k] = (off[k] ?? "") + str;
       const box = (i: number, j: number) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, j); items.push({ t: "box", w: widthOf(r) }); last = "box"; };
       if (/^(nowrap|pre)$/.test(s.whiteSpace)) return void (str.trim() && box(0, str.length));
       ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
@@ -180,6 +209,7 @@ export const measureLines = (): Para[] => {
           const e = c as HTMLElement;
           if (e.tagName === "BR") bad = true;
           else if (e.tagName === "WBR") { if (e.dataset.n) items.push({ t: "pen", w: 0, p: 700, f: false, k: [e.dataset.n, -1, 0], kind: "wbr" }); } // url.sty breaks at \UrlBreakPenalty (\binoppenalty)
+          else if (e.dataset.w !== undefined && !e.childNodes.length) items.push({ t: "mark", w: 0, m: e.dataset.w });
           else if (getComputedStyle(e).display === "none") continue;
           else if (e.matches(".katex, img, svg, math") || pseudo(e)) { items.push({ t: "box", w: widthOf(e) }); last = "box"; }
           else visit(e);
@@ -192,7 +222,7 @@ export const measureLines = (): Para[] => {
     pieces.forEach(visit);
     if (bad || items.length < (li ? 2 : 1)) continue;
     const width = host.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
-    out.push({ n, first: width - parseFloat(ps.textIndent), width, items, dups, lens: off });
+    out.push({ n, first: width - parseFloat(ps.textIndent), width, items, dups, own: off });
   }
   return out;
 };

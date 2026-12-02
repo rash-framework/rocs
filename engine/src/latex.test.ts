@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mailLines, toLaTeX } from "./latex.ts";
+
+test("a RASH formula box is display maths, not a figure", () => {
+  const tex = toLaTeX(`<html><body><section><h1>S</h1><p>Let</p><figure id="eq1"><p><span role="math">a^{2}+b^{2}</span></p></figure><p>where​it holds.</p></section></body></html>`);
+  assert.match(tex, /\\\[\na\^\{2\}\+b\^\{2\}\n\\\]/);
+  assert.doesNotMatch(tex, /begin\{figure\}|caption/);
+  assert.match(tex, /where\\hspace\{0pt\}it/); // a zero-width space: a break point
+});
+
+test("writeImages: an inline PNG becomes a file next to the LaTeX, named by its content", async () => {
+  const { writeImages } = await import("./latex.ts");
+  const { mkdtempSync, readFileSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { join } = await import("node:path");
+  const dir = mkdtempSync(join(tmpdir(), "wi-")), png = "iVBORw0KGgo=";
+  const out = writeImages(`<img alt="" src="data:image/png;base64,${png}"><img src="data:image/svg+xml;base64,PHN2Zy8+">`, dir);
+  const name = /src="(img-[0-9a-f]{12}\.png)"/.exec(out)![1];
+  assert.deepEqual(readFileSync(join(dir, name)), Buffer.from(png, "base64"));
+  assert.match(out, /src="data:image\/svg\+xml/); // SVG: pdfTeX cannot include it, left as it was
+});
+
+test("mailLines packs e-mails into lines of at most 80 characters", () => {
+  const ms = ["xuanyou@u.northwestern.edu", "ziyang.guo@northwestern.edu", "hartline@northwestern.edu", "jhullman@northwestern.edu"];
+  assert.deepEqual(mailLines(ms), [ms.slice(0, 2), ms.slice(2)]);
+  assert.deepEqual(mailLines(["a@x.org", "b@x.org"]), [["a@x.org", "b@x.org"]]);
+});
+
+test("a Paged.js layout in the marks: forced line and page breaks, a float moved to the word it went by", () => {
+  const tex = toLaTeX(`<html><body><section><h1>S</h1><p><span data-w="0"></span>One <span data-w="1" data-brk="line"></span>two <span data-w="2" data-brk="pageline"></span>three</p><figure id="f" data-f="0" data-at="2" data-place="t!"><img src="a.png"><figcaption>Cap</figcaption></figure><figure data-f="1" data-at="0" data-place="}"><img src="b.png"></figure></section></body></html>`);
+  assert.match(tex, /One \\linebreak \\rocsw\{1\}two \\pagebreak\\linebreak \\enlargethispage\{10\\baselineskip\}\\begin\{figure\}\[t!\][\s\S]*?\\end\{figure\}%\n\\rocsw\{2\}three/);
+  assert.equal(tex.match(/\\begin\{figure\}/g)!.length, 2); // moved, not copied
+  assert.match(tex, /\\begin\{figure\}\[tbp\]/); // an unknown placement is not written into the LaTeX
+  const head = toLaTeX(`<html><body><section><h1>S</h1><p><span data-w="0" data-brk="page"></span>One</p></section></body></html>`);
+  assert.match(head, /\\pagebreak \\enlargethispage\{10\\baselineskip\}\n\\section\{S\}\n\n\\rocsw\{0\}One/); // a page that starts with a heading breaks before it
+});

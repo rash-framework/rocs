@@ -1,29 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hyphenPoints, knuthPlass, planBreaks, softHyphens, type Item } from "./linebreak.ts";
+import { texOnly, type Item } from "./linebreak.ts";
 
-const hy = (w: string) => { let s = "", f = 0; for (const i of hyphenPoints(w)) { s += w.slice(f, i) + "-"; f = i; } return s + w.slice(f); };
-test("TeX's English hyphenation", () => {
-  assert.equal(hy("hyphenation"), "hy-phen-ation");
-  assert.equal(hy("typesetting"), "type-set-ting");
-  assert.equal(hy("project"), "project"); // an exception
-  assert.equal(hy("Table"), "Ta-ble");
-  assert.equal(hy("cat"), "cat");
-});
-test("soft hyphens only in prose", () => {
-  assert.equal(softHyphens("<p>a hyphenation</p><code>hyphenation</code>"), "<p>a hy­phen­ation</p><code>hyphenation</code>");
-});
-// words of width 10, spaces 2 (stretch 1), lines of 32: three words fit a line (34 > 32? no: 10+2+10+2+10 = 34) so two per line
-const words = (n: number): Item[] => Array.from({ length: n }, (_, i) => [{ t: "box", w: 10 } as Item, { t: "glue", w: 2, y: 1, k: ["1", i, 1] } as Item]).flat().slice(0, -1);
-test("Knuth–Plass", () => {
-  const all: Item[] = [...words(4), { t: "glue", w: 0, y: 1e6 }, { t: "pen", w: 0, p: -10000, f: false }];
-  assert.deepEqual(knuthPlass(all, 32, 32, 10000, true), [3]); // 2 + 2 words, broken at the second space
-  assert.equal(knuthPlass([{ t: "box", w: 40 }, ...all.slice(-2)], 32, 32, 10000, true), null); // overfull
-  const [b] = planBreaks([{ n: "1", first: 32, width: 32, items: words(4), dups: [["1", 9, 1]], lens: { "1": 9 } }]);
-  assert.deepEqual(b.edits, [["1", 9, 1, ""], ["1", 0, 1, " "], ["1", 2, 1, " "]]);
-  assert.deepEqual(b.last, ["1", 1]); // the last line's span starts at the chosen space
+test("texOnly: LaTeX's breaks, before a word that starts its line or inside the words before one that does not", () => {
+  const box: Item = { t: "box", w: 10 }, glue: Item = { t: "glue", w: 3, y: 1, z: 1 }, mark = (m: string): Item => ({ t: "mark", w: 0, m });
+  const items: Item[] = [mark("0"), box, glue, mark("1"), box, glue, mark("2"), box, { t: "pen", w: 3, p: 50, f: true }, box, glue, mark("3"), box];
+  const tex = new Map([["0", { line: "1 700", x: 0 }], ["1", { line: "1 700", x: 50 }], ["2", { line: "1 690", x: 0 }], ["3", { line: "1 680", x: 400000 }]]);
+  assert.deepEqual([...texOnly(items, tex)!], [5, 8]); // the space before "2"; the hyphen in the word before "3", not the space
+  assert.equal(texOnly([box, glue, box], tex), undefined);
+  // a line that opens with a protruded quote does not move the left edge off the other lines
+  tex.set("3", { line: "1 680", x: -87000 });
+  assert.deepEqual([...texOnly(items, tex)!], [5, 10]);
 });
 
-test("pdfLaTeX's english patterns (hyphen.tex), not ushyphmax: aca-demic only", () => {
-  assert.deepEqual(hyphenPoints("academic"), [3]); // \showhyphens{academic} in pdfLaTeX
+test("align: the measured text's offsets in a source with more whitespace", async () => {
+  const { align } = await import("./pdf.ts");
+  assert.deepEqual(align("a  b", "a b"), [0, 1, 3, 4]); // the space Paged.js lost beside an inline element
+  assert.deepEqual(align("ab", "ab"), [0, 1, 2]);
+  assert.equal(align("a b", "ab c"), null);
+  assert.equal(align("abc", "ab"), null);
 });

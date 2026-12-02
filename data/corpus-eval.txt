@@ -37,3 +37,5 @@ evaluating-citation-functions-in-cito
 rash-demo-iswc2015
 rash-poster-iswc2016
 rash-poster-www2016
+# RAJE (DocEng 2017), from github.com/gspinaci/raje-doceng2017 by hand: not in make corpus-fetch; 4 of its figures were never committed upstream
+raje-doceng2017

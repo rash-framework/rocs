@@ -46,8 +46,8 @@ class Ts(Compiler):
     def templates(self) -> list[str]:
         return json.loads(self._node("--list"))
 
-    def latex(self, html: str, template: str | None = None) -> str:
-        return self._node(*(["--template", template] if template else []), stdin=html)
+    def latex(self, html: str, template: str | None = None, images: Path | None = None) -> str:
+        return self._node(*(["--template", template] if template else []), *(["--images", str(images)] if images else []), stdin=html)
 
     @staticmethod
     def _node(*args: str, stdin: str | None = None) -> str:
@@ -84,6 +84,7 @@ class Rocs(Compiler):
 COMPILERS: dict[str, Compiler] = {"ts": Ts(), "rocs": Rocs()}
 
 
-def latex(html: str, engine: str = "ts", template: str | None = None) -> str:
-    """LaTeX of a RASH paper (the tests and the evaluation call ts). template: the compiler's default when None (ts: the paper's writ:style, else rash; rocs: lncs)."""
-    return COMPILERS[engine].latex(html, template)
+def latex(html: str, engine: str = "ts", template: str | None = None, images: Path | None = None) -> str:
+    """LaTeX of a RASH paper (the tests and the evaluation call ts). template: the compiler's default when None (ts: the paper's writ:style, else rash; rocs: lncs).
+    images (ts only): a folder to write the paper's inline images into, for the LaTeX to include; else they print as a placeholder."""
+    return COMPILERS[engine].latex(html, template, images) if images else COMPILERS[engine].latex(html, template)

@@ -97,7 +97,8 @@ class Ts(Latex):
     role = "ts"
 
     def tex(self, job: Job) -> str:
-        return latex(job.rash.read_text(), "ts", job.style)
+        job.out.mkdir(parents=True, exist_ok=True)
+        return latex(job.rash.read_text(), "ts", job.style, images=job.out)
 
 
 class Rocs(Latex):

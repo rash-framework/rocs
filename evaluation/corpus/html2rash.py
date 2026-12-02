@@ -325,6 +325,25 @@ def html_to_rash(page, merge=None):
         body = "".join(block(x) for x in kids(n) if x is not head) or "<p></p>"  # RASH: a section is a heading and at least one block
         return f'<section id="{sid}"{role}><h1>{h}</h1>{body}</section>'
 
+    def tabular_authors(a, n):
+        """\\author{\\begin{tabular}...}: a row of names, then rows of e-mails or affiliations under them, column by column; a full-width cell
+        belongs to every author of the table. [(name, [emails], [affiliations])], or None when the creator is not a table."""
+        t = (a.first(cls("ltx_personname")) or a).first(cls("ltx_tabular"))
+        if not t or len(t.first(cls("ltx_tr")).all(cls("ltx_td"))) < 2: return None  # a one-column table is a letter built in TeX (S, with a comma accent)
+        out, cols, under = [], [], False  # under: the last row was names, so a plain row below them is their affiliations
+        for r in t.all(cls("ltx_tr")):
+            cells = [ws(text(c)) for c in r.all(cls("ltx_td"))]
+            if len(cells) == 1 and r.first(cls("ltx_colspan")) and out:
+                for o in out: o[2].append(cells[0])
+            elif cols and (under or any("@" in c for c in cells)):
+                for j, c in enumerate(cells):
+                    if c and j < len(cols): cols[j][1 if "@" in c else 2].append(c)
+            else:
+                cols = [(c, [], []) for c in cells if c]; out += cols
+                under = True; continue
+            under = False
+        return out or None
+
     # ---- head: title, authors, keywords ----
     root = doc.first(lambda e: e.tag == "article" and e.has("ltx_document")) or doc.first(tag("body")) or doc
     title_el = root.first(lambda e: e.tag == "h1" and e.has("ltx_title_document"))
@@ -345,8 +364,16 @@ def html_to_rash(page, merge=None):
         head.append(f'<meta about="#author_{i + 1}" name="dc.creator" content="{attr(name)}"/>')
         for a in loose[1:]:
             if not DATE.search(a): aff(a, i + 1)
-    for i, a in enumerate(root.all(lambda e: e.has("ltx_creator") and e.has("ltx_role_author") and ancestor_has(e, "ltx_authors"))):
-        n, name = i + 1, text(a.first(cls("ltx_personname")) or a)
+    n = 0
+    for a in root.all(lambda e: e.has("ltx_creator") and e.has("ltx_role_author") and ancestor_has(e, "ltx_authors")):
+        if grid := tabular_authors(a, n):
+            for name, emails, af in grid:
+                n += 1
+                head.append(f'<meta about="#author_{n}" name="dc.creator" content="{attr(name)}"/>')
+                head += [f'<meta about="#author_{n}" property="schema:email" content="{attr(m)}"/>' for m in emails]
+                for t in af: aff(t, n)
+            continue
+        n, name = n + 1, text(a.first(cls("ltx_personname")) or a)
         head.append(f'<meta about="#author_{n}" name="dc.creator" content="{attr(name)}"/>')
         for m in a.all(lambda e: e.has("ltx_contact") and e.has("ltx_role_email")):
             head.append(f'<meta about="#author_{n}" property="schema:email" content="{attr(ws(re.sub(f"^Email:[{S}]*", "", m.text)))}"/>')

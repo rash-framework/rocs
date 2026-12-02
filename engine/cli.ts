@@ -1,17 +1,18 @@
 // The compiler's node entry point. Called by the Python front (python3 -m rocs). Apps call rocs over HTTP instead: engine/server.ts.
-//   node engine/cli.ts [--template <name>] [file.html]                                          LaTeX on stdout (template default: the paper's writ:style, else rash)
+//   node engine/cli.ts [--template <name>] [--images <dir>] [file.html]                         LaTeX on stdout (template default: the paper's writ:style, else rash);
+//                                                                                               --images writes the inline images there, for latexmk to read
 //   node engine/cli.ts --list                                                                   the template names, as a JSON array
-//   node engine/cli.ts pdf --style <id> --out <dir> --name <name> [--base <dir>] [file.html]     the browser route: <out>/<name>.pdf (+ .print.html, .view.html) by Paged.js
+//   node engine/cli.ts pdf --style <id> --out <dir> --name <name> [--base <dir>] [file.html]     the browser route: <out>/<name>.pdf (+ .print.html, .view.html) by Paged.js, and <name>.tex: LaTeX laid out as that PDF
 //   node engine/cli.ts markup --style <id> [file.html]                                          the style's markup of the paper (what its CSS expects), on stdout
 // The paper comes from the file, or stdin. --base is where its relative image paths resolve (default: the file's folder).
 // Exit 2 on an unknown template, with "UnknownTemplateError: <message>" on stderr, so callers can tell a bad name from a crash.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { exportLaTeX, TEMPLATES, UnknownTemplateError, VENUES } from "./src/index.ts";
+import { exportLaTeX, TEMPLATES, UnknownTemplateError, VENUES, writeImages } from "./src/index.ts";
 
 const { values, positionals } = parseArgs({
-  options: { template: { type: "string" }, list: { type: "boolean" }, style: { type: "string" }, out: { type: "string" }, name: { type: "string" }, base: { type: "string" } },
+  options: { template: { type: "string" }, list: { type: "boolean" }, style: { type: "string" }, out: { type: "string" }, name: { type: "string" }, base: { type: "string" }, images: { type: "string" } },
   allowPositionals: true,
 });
 const command = ["pdf", "markup"].includes(positionals[0]) ? positionals.shift() : "latex";
@@ -21,7 +22,8 @@ if (values.list) {
   console.log(JSON.stringify([...Object.keys(TEMPLATES), ...Object.keys(VENUES)]));
 } else if (command === "latex") {
   try {
-    process.stdout.write(await exportLaTeX(readFileSync(file ?? 0, "utf8"), values.template));
+    const html = readFileSync(file ?? 0, "utf8");
+    process.stdout.write(await exportLaTeX(values.images ? writeImages(html, values.images) : html, values.template));
   } catch (e) {
     if (!(e instanceof UnknownTemplateError)) throw e;
     console.error(`UnknownTemplateError: ${e.message}`);

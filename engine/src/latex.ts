@@ -1,22 +1,42 @@
 // RASH HTML -> LaTeX. Input is a RASH document as a string (the same file the editor stores); no editor or schema is involved.
 // The head (title, authors, keywords) is read from the RASH metadata; the body is walked as plain DOM.
 import { parseHTML } from "linkedom";
+import { createHash } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const LATEX_SPECIAL: Record<string, string> = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "$": "\\$", "&": "\\&", "#": "\\#", "%": "\\%", "_": "\\_", "^": "\\^{}", "~": "\\~{}",
   // Symbols pdflatex's utf8 input cannot print in text (seen in the arXiv corpus); \checkmark and \blacksquare need amssymb.
-  "′": "\\ensuremath{\\prime}", "∘": "\\ensuremath{\\circ}", "∗": "\\ensuremath{\\ast}", "●": "\\ensuremath{\\bullet}", "○": "\\ensuremath{\\circ}", "✓": "\\ensuremath{\\checkmark}", "∎": "\\ensuremath{\\blacksquare}" };
+  "′": "\\ensuremath{\\prime}", "∘": "\\ensuremath{\\circ}", "∗": "\\ensuremath{\\ast}", "●": "\\ensuremath{\\bullet}", "○": "\\ensuremath{\\circ}", "✓": "\\ensuremath{\\checkmark}", "∎": "\\ensuremath{\\blacksquare}",
+  "\u200b": "\\hspace{0pt}" }; // a zero-width space (editors such as RAJE leave them): a break point, as in the browser
 // Arguments of \\href/\\includegraphics/\\label/\\cite: drop anything that could close the argument or start a command.
 const texId = (s: string) => String(s).replace(/[^\w:.-]/g, "");
 // shortcut: embedded data: images are not decoded to files, so they become a visible placeholder; write them out when the exporter can return files.
 const graphic = (img: Element | null | undefined) => { if (!img) return ""; /* a placeholder block has no file */ const src = img?.getAttribute("src") ?? ""; return src.startsWith("data:") ? "\\fbox{[embedded image omitted]}" : `\\includegraphics[width=${img ? imgWidth(img) : ""}\\linewidth]{${texPath(src)}}`; };
+/** Writes the paper's inline images (data: PNG, JPEG, PDF: what \\includegraphics reads) into `dir` and points their src there, for a caller that
+ * compiles the LaTeX; without it they print as "[embedded image omitted]". Files are named by content, so a rerun rewrites the same names. */
+/** E-mails on lines of at most 80 characters, about the text width in 10pt typewriter: a tabular row never wraps. Same rule as the styles' byline. */
+export const mailLines = (ms: string[]) => ms.reduce<string[][]>((ls, m) => { const l = ls.at(-1); if (l && [...l, m].join(", ").length <= 80) l.push(m); else ls.push([m]); return ls; }, []);
+
+export function writeImages(html: string, dir: string): string {
+  return html.replace(/(<img\b[^>]*\ssrc=")data:(?:image\/(png|jpe?g)|application\/(pdf));base64,([^"]+)"/gi, (_, a: string, img: string | undefined, pdf: string | undefined, b64: string) => {
+    const bytes = Buffer.from(b64, "base64"), name = `img-${createHash("sha1").update(bytes).digest("hex").slice(0, 12)}.${pdf ? "pdf" : img!.toLowerCase().replace("jpeg", "jpg")}`;
+    writeFileSync(join(dir, name), bytes);
+    return `${a}${name}"`;
+  });
+}
 const texPath = (s: string) => String(s).replace(/[\\{}%#$&^~]/g, "");
 const texUrl = (s: string) => String(s).replace(/[\\{}]/g, "").replace(/[%#&]/g, "\\$&"); // & would end a table cell even inside \\href
 // A verbatim body must not close its own environment.
-const verb = (s: string) => s.replace(/\\end\{verbatim\}/g, "\\end{verbatim }");
+const verb = (s: string) => s.replace(/\\end\{verbatim\}/g, "\\end{verbatim }").replace(/\u200b/g, ""); // nor carry a zero-width space (pdflatex cannot print it)
 // Math is raw LaTeX by design, so strip the commands that read or write files, define macros or hide others behind ^^ escapes.
 // shortcut: a deny-list, not a parser; the real guard is compiling with -no-shell-escape and openin_any=p.
 const mathTex = (s: string) => s.replace(/\\(input|include|includeonly|import|subimport|write|immediate|openin|openout|read|readline|newwrite|newread|catcode|def|edef|gdef|xdef|let|futurelet|csname|expandafter|scantokens|usepackage|documentclass|verbatiminput|lstinputlisting|href|url|includegraphics|special|pdfliteral|directlua)(?![a-zA-Z])/g, "").replace(/\^\^/g, "");
-export const tex = (s: string) => s.replace(/[\\{}$&#%_^~′∘∗●○✓∎]/g, (c) => LATEX_SPECIAL[c]);
+export const tex = (s: string) => s.replace(/[\\{}$&#%_^~′∘∗●○✓∎\u200b]/g, (c) => LATEX_SPECIAL[c]);
+// A break before a word: in a paragraph (line), before it (page, vertical mode), or both (pageline: the page ends with the line before).
+// Each page may run 10 lines long: LaTeX's spacing is taller than the browser's, and the page must end at the break, not before.
+const LONGER = "\\enlargethispage{10\\baselineskip}";
+const BREAKS: Record<string, string> = { line: "\\linebreak ", page: `\\pagebreak ${LONGER}`, pageline: `\\pagebreak\\linebreak ${LONGER}` };
 const LEVELS = ["section", "subsection", "subsubsection", "paragraph"];
 
 // Preambles for each paper template. amsart puts the abstract before \maketitle; arxiv needs arxiv.sty
@@ -124,7 +144,11 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
       case "strong": case "b": return `\\textbf{${inline(e)}}`;
       case "sup": return `\\textsuperscript{${inline(e)}}`;
       case "sub": return `\\textsubscript{${inline(e)}}`;
-      case "span": return e.getAttribute("role") === "math" ? `$${mathTex(collapse(e.textContent ?? ""))}$` : inline(e);
+      case "span": if (e.hasAttribute("data-w")) { // a position mark (pdf.ts: LaTeX's pages for Paged.js), and where Paged.js broke a line or page (layoutTeX)
+        const k = texId(e.getAttribute("data-w")!);
+        return `${BREAKS[e.getAttribute("data-brk") ?? ""] ?? ""}${[...e.ownerDocument.querySelectorAll(`figure[data-at="${k}"]`)].map(placed).join("")}\\rocsw{${k}}`;
+      }
+        return e.getAttribute("role") === "math" ? `$${mathTex(collapse(e.textContent ?? ""))}$` : inline(e);
       case "a": {
         const href = e.getAttribute("href") ?? "", t = inline(e);
         if (!safeHref(href)) return t;
@@ -158,7 +182,7 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
         return `\\begin{${env}}\n${kids(e).filter((li) => tagOf(li) === "li").map((li) => `  \\item ${blocks(li, depth).trim()}\n`).join("")}\\end{${env}}\n\n`;
       }
       case "hr": return "\\noindent\\rule{\\linewidth}{0.4pt}\n\n";
-      case "figure": return figure(e);
+      case "figure": return e.hasAttribute("data-at") && placed(e) ? "" : figure(e); // a float Paged.js placed is written where it went
       case "section": return section(e, depth);
       default: return "";
     }
@@ -169,10 +193,14 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
     return id ? `\\begin{equation}\n\\label{${id}}\n${f}\n\\end{equation}\n\n` : `\\[\n${f}\n\\]\n\n`;
   };
 
+  // A float at the word Paged.js put it by, with that placement ([t!], [b!], [p!], [H]); "" when it is not a float (a formula box).
+  const placed = (e: Element) => { const f = figure(e); return /^\\begin\{(figure|table)\}/.test(f) ? f.replace(/^\\begin\{(figure|table)\}(\[[^\]]*\])?/, `\\begin{$1}[${/^([tbp]!|H)$/.exec(e.getAttribute("data-place") ?? "")?.[0] ?? "tbp"}]`).trimEnd() + "%\n" : ""; };
   const figure = (e: Element): string => {
     const label = e.getAttribute("id") ? `\\label{${texId(e.getAttribute("id")!)}}` : "";
     const part = (t: string) => kids(e).find((c) => tagOf(c) === t);
-    const cap = `\\caption{${inline(part("figcaption") ?? e.ownerDocument.createElement("figcaption")).trim()}}${label}`;
+    const cap = `${e.hasAttribute("data-f") ? `\\rocsf{${texId(e.getAttribute("data-f")!)}}` : ""}\\caption{${inline(part("figcaption") ?? e.ownerDocument.createElement("figcaption")).trim()}}${label}`;
+    // a RASH formula box (a figure holding only a formula): display maths in the text, unnumbered as the styles show it
+    if (kids(e).length === 1 && part("p")?.querySelector(':scope > [role="math"]') && !e.querySelector("img, table, pre, figcaption")) return `\\[\n${mathTex(e.textContent ?? "").trim()}\n\\]\n\n`;
     const pre = part("pre"), table = part("table");
     if (pre) return `\\begin{figure}\n\\begin{verbatim}\n${verb(pre.textContent ?? "")}\n\\end{verbatim}\n${cap}\n\\end{figure}\n\n`;
     if (table && opts.cup) {
@@ -222,7 +250,10 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
     }
     const label = e.getAttribute("id") ? `\\label{${texId(e.getAttribute("id")!)}}` : "";
     const app = role === "doc-appendix" && !appendix ? ((appendix = true), "\\appendix\n\n") : "";
-    return `${brk}${app}\\${LEVELS[Math.min(depth, 3)]}{${title}}${label}\n\n${body()}`;
+    // Paged.js began a page with this heading (its first paragraph does): the break goes before the heading, which LaTeX would leave alone on a page
+    const w = e.querySelector("p, li, pre, table, figure, blockquote")?.querySelector("span[data-w]"), turn = w?.getAttribute("data-brk") === "page" && w === e.querySelector("span[data-w]");
+    if (turn) w!.removeAttribute("data-brk");
+    return `${turn ? `\\pagebreak ${LONGER}\n` : ""}${brk}${app}\\${LEVELS[Math.min(depth, 3)]}{${title}}${label}\n\n${body()}`;
   };
 
   // ---- head: title, keywords and the byline, tied together by RDFa `about` ----
@@ -248,10 +279,10 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
   // amsart has \address and \email per author; the others stack them under the name inside one \author.
   const thanks = (a: Author) => !a.corresponding ? "" : "and" in T
     ? `\\thanks{Corresponding author${a.email ? `: \\texttt{${tex(a.email)}}` : ""}}` : "\n\\thanks{Corresponding author.}";
-  // Authors linked to the same affiliations share one block, in order of first appearance.
+  // Authors linked to the same affiliations share one block, in order of first appearance; their e-mails share lines (mailLines: a tabular row never wraps).
   const groups = (ps: Author[]) => { const m = new Map<string, Author[]>(); ps.forEach((a, i) => { const k = a.affIds || `#${i}`; m.set(k, [...(m.get(k) ?? []), a]); }); return [...m.values()]; };
   const authors = "and" in T
-    ? groups(people).map((g) => [g.map((a) => tex(a.name) + thanks(a)).join(", "), ...g[0].affiliations.map(tex), ...(g.some((a) => a.email) ? [g.filter((a) => a.email).map((a) => `\\texttt{${tex(a.email)}}`).join(", ")] : [])].join(" \\\\ ")).join(T.and)
+    ? groups(people).map((g) => [g.map((a) => tex(a.name) + thanks(a)).join(", "), ...g[0].affiliations.map(tex), ...mailLines(g.filter((a) => a.email).map((a) => a.email)).map((l) => l.map((m) => `\\texttt{${tex(m)}}`).join(", "))].join(" \\\\ ")).join(T.and)
     : people.map((a) => `\\author{${tex(a.name)}}${a.affiliations.map((x) => `\n\\address{${tex(x)}}`).join("")}${a.email ? `\n\\email{${tex(a.email)}}` : ""}${thanks(a)}`).join("\n");
   // PRIME style: "Citation: text" gives an italic underlined label and bold text.
   const m = /^([^:]+):\s*(.*)$/.exec(meta.cite);
