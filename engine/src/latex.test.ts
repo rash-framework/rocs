@@ -32,6 +32,8 @@ test("a Paged.js layout in the marks: forced line and page breaks, a float moved
   assert.match(tex, /\\begin\{figure\}\[tbp\]/); // an unknown placement is not written into the LaTeX
   const head = toLaTeX(`<html><body><section><h1>S</h1><p><span data-w="0" data-brk="page"></span>One</p></section></body></html>`);
   assert.match(head, /\\pagebreak \\enlargethispage\{10\\baselineskip\}\n\\section\{S\}\n\n\\rocsw\{0\}One/); // a page that starts with a heading breaks before it
+  const start = toLaTeX(`<html><body><section><h1>S</h1><p><span data-w="0" data-brk="pageline"></span>One <span data-w="1" data-brk="line"></span>two</p><p><span data-w="2" data-brk="line"></span>Three</p></section></body></html>`);
+  assert.match(start, /\\pagebreak \\enlargethispage\{10\\baselineskip\}\n\\section\{S\}\n\n\\rocsw\{0\}One \\linebreak \\rocsw\{1\}two\n\n\\rocsw\{2\}Three/); // no \\linebreak at a paragraph's start: LaTeX has no line to end there
   const hy = toLaTeX(`<html><body><section><h1>S</h1><p><span data-w="0"></span>Conf<span data-h="pageline"></span>erence <a href="https://x.org"><span data-w="1"></span>Know<span data-h="line"></span>ledge</a></p></section></body></html>`);
   assert.match(hy, /Conf-\\pagebreak\\linebreak \\enlargethispage\{10\\baselineskip\}erence \\href\{https:\/\/x\.org\}\{\\rocsw\{1\}Know-\\linebreak ledge\}/); // the break inside a word the browser hyphenated, also in a link
 });

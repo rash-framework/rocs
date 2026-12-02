@@ -97,7 +97,7 @@ make eval ARGS=arxiv      # one style: its reference sample, compiled by LaTeX, 
 | `data/corpus-arxiv.tsv` | yes | the corpus: 45 arXiv cs.DL papers, CC BY (id, licence, authors, title) |
 | `data/corpus-eval.txt` | yes | the ids the corpus run evaluates (31 arXiv papers and the 4 of `data/rash`), each a folder of `data/corpus/` |
 | `data/corpus-arxiv-references.json` | yes | each paper's references and conversion flags, written by `html2rash` |
-| `data/results/corpus-results-<style>.csv` | yes | the last full run, one row per paper |
+| `data/results/corpus-results-<style>.csv` | no, for now | the last full run, one row per paper |
 | `data/corpus/<id>/` | no | every corpus paper, same shape whatever the source: `rash.html`, its images, `meta.json` (id, source, title, authors, licence, url); arXiv ones also keep the downloaded `index.html` |
 | `out/corpus/<style>/<id>/{ts,paged}/` | no | the two PDFs, the `.tex` and its log |
 
@@ -110,6 +110,20 @@ make report ARGS=arxiv                          # paper/ircdl/corpus-arxiv.tex: 
 make validate                                   # RASH validity of the data/rash papers and the corpus (xmllint)
 python3 -I evaluation/corpus/fetch_arxiv.py --select [count] [from]   # pick a new corpus (rewrites data/corpus-arxiv.tsv): only on purpose
 ```
+
+#### arxiv: LaTeX laid out as the Paged.js PDF
+
+`engine/cli.ts pdf` also writes `<name>.tex`, LaTeX with the browser's line, page and float breaks. Compiled with latexmk and scored against the Paged.js PDF (the reference here), on the 5 RASH papers of `data/corpus-eval.txt`, style arxiv, 2026-12-02:
+
+| Paper | Pages (Paged.js / LaTeX) | `page_agree` | `line_end_recall` | `lines_matched` | `cer_flow` | `moved` | `dy_med` (pt) | words kept (Paged.js / LaTeX) |
+|---|---|---|---|---|---|---|---|---|
+| evaluating-citation-functions-in-cito | 11 / 11 | 1.00 | 0.96 | 0.97 | 0.021 | 0 | 6.5 | 0.996 / 1.000 |
+| rash-demo-iswc2015 | 3 / 3 | 1.00 | 1.00 | 0.99 | 0.009 | 0 | 1.9 | 1.000 / 0.997 |
+| rash-poster-iswc2016 | 4 / 4 | 1.00 | 0.98 | 0.98 | 0.007 | 0 | 3.9 | 1.000 / 1.000 |
+| rash-poster-www2016 | 4 / 4 | 1.00 | 1.00 | 1.00 | 0.011 | 0 | 4.6 | 1.000 / 1.000 |
+| raje-doceng2017 | 17 / 17 | 1.00 | 0.98 | 0.93 | 0.019 | 0 | 11.2 | 0.991 / 0.990 |
+
+Every paper has the same pages, every word on the same page (captions included) and nothing out of order; at least 96% of the browser's line ends are LaTeX's too. These columns are the ones that answer "is it the same document, laid out the same": pages and `page_agree` (pagination), `line_end_recall` and `lines_matched` (line breaking), `cer_flow` and `moved` (text and float placement), `dy_med` (how far a word sits from its place on the page), word recall (nothing dropped). SSIM, `pixel_diff` and `text_box_iou` are left out: they compare rasters and boxes, so a shift of one line, or LaTeX's and Chromium's different glyph shapes, costs as much as a real difference. `wer` counts a moved float twice and `cer_flow` already covers it.
 
 To debug one style's sample after `make eval ARGS=<style>`: `python3 -m evaluation.diagnose.compare|offsets|inkshift|ruler|rules` (see each docstring).
 

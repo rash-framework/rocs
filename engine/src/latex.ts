@@ -146,8 +146,9 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
       case "sub": return `\\textsubscript{${inline(e)}}`;
       case "span": if (e.hasAttribute("data-h")) return `-${BREAKS[e.getAttribute("data-h")!] ?? ""}`; // the browser hyphenated the word here (layoutTeX)
         if (e.hasAttribute("data-w")) { // a position mark (pdf.ts: LaTeX's pages for Paged.js), and where Paged.js broke a line or page (layoutTeX)
-        const k = texId(e.getAttribute("data-w")!);
-        return `${BREAKS[e.getAttribute("data-brk") ?? ""] ?? ""}${[...e.ownerDocument.querySelectorAll(`figure[data-at="${k}"]`)].map(placed).join("")}\\rocsw{${k}}`;
+        const k = texId(e.getAttribute("data-w")!), brk = e.getAttribute("data-brk") ?? "";
+        const first = e.parentElement?.closest("p, li, pre, td, th, figcaption, blockquote")?.querySelector("span[data-w]") === e; // \linebreak at a paragraph's start has no line to end
+        return `${BREAKS[first ? brk.replace("line", "") : brk] ?? ""}${[...e.ownerDocument.querySelectorAll(`figure[data-at="${k}"]`)].map(placed).join("")}\\rocsw{${k}}`;
       }
         return e.getAttribute("role") === "math" ? `$${mathTex(collapse(e.textContent ?? ""))}$` : inline(e);
       case "a": {
@@ -252,7 +253,7 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
     const label = e.getAttribute("id") ? `\\label{${texId(e.getAttribute("id")!)}}` : "";
     const app = role === "doc-appendix" && !appendix ? ((appendix = true), "\\appendix\n\n") : "";
     // Paged.js began a page with this heading (its first paragraph does): the break goes before the heading, which LaTeX would leave alone on a page
-    const w = e.querySelector("p, li, pre, table, figure, blockquote")?.querySelector("span[data-w]"), turn = w?.getAttribute("data-brk") === "page" && w === e.querySelector("span[data-w]");
+    const w = e.querySelector("p, li, pre, table, figure, blockquote")?.querySelector("span[data-w]"), turn = /^page(line)?$/.test(w?.getAttribute("data-brk") ?? "") && w === e.querySelector("span[data-w]");
     if (turn) w!.removeAttribute("data-brk");
     return `${turn ? `\\pagebreak ${LONGER}\n` : ""}${brk}${app}\\${LEVELS[Math.min(depth, 3)]}{${title}}${label}\n\n${body()}`;
   };
