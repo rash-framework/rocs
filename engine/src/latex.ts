@@ -8,6 +8,9 @@ import { join } from "node:path";
 const LATEX_SPECIAL: Record<string, string> = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "$": "\\$", "&": "\\&", "#": "\\#", "%": "\\%", "_": "\\_", "^": "\\^{}", "~": "\\~{}",
   // Symbols pdflatex's utf8 input cannot print in text (seen in the arXiv corpus); \checkmark and \blacksquare need amssymb.
   "′": "\\ensuremath{\\prime}", "∘": "\\ensuremath{\\circ}", "∗": "\\ensuremath{\\ast}", "●": "\\ensuremath{\\bullet}", "○": "\\ensuremath{\\circ}", "✓": "\\ensuremath{\\checkmark}", "∎": "\\ensuremath{\\blacksquare}",
+  // Greek in running text ("μm", "Δt"): math letters; omicron and the capitals that look Latin are those letters.
+  ...Object.fromEntries([..."αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΥΦΨΩ"].map((c, i) => [c, `\\ensuremath{\\${"alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega".split(" ")[i]}}`])),
+  "ο": "o", "ς": "\\ensuremath{\\varsigma}", ...Object.fromEntries([..."ΑΒΕΖΗΙΚΜΝΟΡΤΧ"].map((c, i) => [c, "ABEZHIKMNOPTX"[i]])),
   "\u200b": "\\hspace{0pt}" }; // a zero-width space (editors such as RAJE leave them): a break point, as in the browser
 // Arguments of \\href/\\includegraphics/\\label/\\cite: drop anything that could close the argument or start a command.
 const texId = (s: string) => String(s).replace(/[^\w:.-]/g, "");
@@ -32,7 +35,7 @@ const verb = (s: string) => s.replace(/\\end\{verbatim\}/g, "\\end{verbatim }").
 // Math is raw LaTeX by design, so strip the commands that read or write files, define macros or hide others behind ^^ escapes.
 // shortcut: a deny-list, not a parser; the real guard is compiling with -no-shell-escape and openin_any=p.
 const mathTex = (s: string) => s.replace(/\\(input|include|includeonly|import|subimport|write|immediate|openin|openout|read|readline|newwrite|newread|catcode|def|edef|gdef|xdef|let|futurelet|csname|expandafter|scantokens|usepackage|documentclass|verbatiminput|lstinputlisting|href|url|includegraphics|special|pdfliteral|directlua)(?![a-zA-Z])/g, "").replace(/\^\^/g, "");
-export const tex = (s: string) => s.replace(/[\\{}$&#%_^~′∘∗●○✓∎\u200b]/g, (c) => LATEX_SPECIAL[c]);
+export const tex = (s: string) => s.replace(/[\\{}$&#%_^~′∘∗●○✓∎\u200b\u0391-\u03a9\u03b1-\u03c9]/g, (c) => LATEX_SPECIAL[c] ?? c);
 // A break before a word: in a paragraph (line), before it (page, vertical mode), or both (pageline: the page ends with the line before).
 // Each page may run 10 lines long: LaTeX's spacing is taller than the browser's, and the page must end at the break, not before.
 const LONGER = "\\enlargethispage{10\\baselineskip}";

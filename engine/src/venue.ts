@@ -7,9 +7,12 @@ import { parseHTML } from "linkedom";
 import { Xslt, XmlParser } from "xslt-processor";
 import { toLaTeX, tex as escapeTex, TEMPLATES } from "./latex.ts";
 
-/** A style that exports through XSLT carries its own stylesheet: styles/venues/<id>/latex/export.xsl. No registry here. */
-const styles = dirname(fileURLToPath(import.meta.resolve("@rash-framework/styles/package.json")));
-export const VENUES: Record<string, string> = Object.fromEntries(readdirSync(`${styles}/venues`).map((id) => [id, `${styles}/venues/${id}/latex/export.xsl`]).filter(([, f]) => existsSync(f)));
+/** The installed @rash-framework/styles package. */
+export const styles = dirname(fileURLToPath(import.meta.resolve("@rash-framework/styles/package.json")));
+/** Style libraries, folders laid out like the styles repo: ROCS_STYLES (":"-separated, a mounted checkout with the third-party classes), then the package. First wins. */
+export const libraries = () => [...(process.env.ROCS_STYLES?.split(":").filter(Boolean) ?? []), styles];
+/** A style that exports through XSLT carries its own stylesheet: <library>/venues/<id>/latex/export.xsl. No registry here. */
+export const VENUES: Record<string, string> = Object.fromEntries(libraries().reverse().flatMap((l) => existsSync(`${l}/venues`) ? readdirSync(`${l}/venues`).map((id) => [id, `${l}/venues/${id}/latex/export.xsl`]) : []).filter(([, f]) => existsSync(f)));
 export type Venue = string;
 
 /** An unknown template name; callers map it to a bad request. */
@@ -31,9 +34,12 @@ export async function toLaTeXVenue(html: string, venue: Venue): Promise<string> 
     .xsltProcess(p.xmlParse(xml), p.xmlParse(readFileSync(VENUES[venue], "utf8")));
 }
 
+/** The template a paper exports with: the one asked for, else its own `writ:style`, else rash. */
+export const templateOf = (html: string, template?: string) => template || parseHTML(html).document.querySelector('meta[property="writ:style"]')?.getAttribute("content") || "rash";
+
 /** LaTeX for any template by name (default: the paper's own `writ:style`): the built-in preambles, or an XSLT venue. */
 export async function exportLaTeX(html: string, template?: string): Promise<string> {
-  template ||= parseHTML(html).document.querySelector('meta[property="writ:style"]')?.getAttribute("content") || "rash";
+  template = templateOf(html, template);
   if (template in VENUES) return toLaTeXVenue(html, template);
   if (!(template in TEMPLATES)) throw new UnknownTemplateError(`Unknown template "${template}"; use ${[...Object.keys(TEMPLATES), ...Object.keys(VENUES)].join(", ")}`);
   return toLaTeX(html, template as keyof typeof TEMPLATES);
