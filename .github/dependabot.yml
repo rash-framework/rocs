@@ -1,0 +1,13 @@
+# One PR that bumps @rash-framework/styles when npm has a newer version; merging it (by hand) rebuilds the image (image.yml).
+# A group, even of one package, so a newer release updates the open PR instead of opening another (single-package PRs get superseded).
+# Other dependencies are left alone. Needs pnpm-workspace.yaml's minimumReleaseAgeExclude, or pnpm refuses a fresh release.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule: { interval: daily }
+    allow:
+      - dependency-name: "@rash-framework/styles"
+    groups:
+      styles:
+        patterns: ["@rash-framework/styles"]
