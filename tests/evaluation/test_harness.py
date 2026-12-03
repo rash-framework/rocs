@@ -15,7 +15,7 @@ def scaffold(root, *args):
     return subprocess.run([sys.executable, str(SCAFFOLD), *args, "--root", str(root)], capture_output=True, text=True)
 
 
-def test_new_style_scaffold_creates_registers_and_gitignores(tmp_path):
+def test_new_style_scaffold_creates_and_registers(tmp_path):
     (tmp_path / "core").mkdir()
     (tmp_path / "core/index.ts").write_text('import { rash } from "../venues/rash/index.ts";\nimport { arxiv } from "../venues/arxiv/index.ts";\n\nexport const STYLES = { rash, arxiv } as const;\n')
     (tmp_path / ".gitignore").write_text("node_modules/\n")
@@ -28,7 +28,7 @@ def test_new_style_scaffold_creates_registers_and_gitignores(tmp_path):
     assert 'css: scoped(CSS["sn/style"])' in (tmp_path / "venues/sn/index.ts").read_text()
     index = (tmp_path / "core/index.ts").read_text()
     assert 'import { sn } from "../venues/sn/index.ts";' in index and "STYLES = { rash, arxiv, sn }" in index
-    assert "venues/sn/latex/class/*" in (tmp_path / ".gitignore").read_text()
+    assert (tmp_path / ".gitignore").read_text() == "node_modules/\n", "class/ and sample/ are ignored by the styles' general rules"
     assert 'name: "Springer Nature"' in (tmp_path / "venues/sn/index.ts").read_text()
     assert scaffold(tmp_path, "sn", "again").returncode != 0, "never overwrite an existing style"
     (tmp_path / "venues/xo/latex").mkdir(parents=True)
