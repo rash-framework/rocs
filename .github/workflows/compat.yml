@@ -16,7 +16,7 @@ jobs:
         with: { repository: rash-framework/styles, ref: main, path: styles }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: corepack enable && pnpm install --frozen-lockfile && (cd ../styles && pnpm install --frozen-lockfile && pnpm build)
+      - run: corepack enable && pnpm install --frozen-lockfile && (cd ../styles && pnpm install --frozen-lockfile && pnpm build && pnpm classes)
         working-directory: rocs
       - run: docker build -f Containerfile -t rocs .
         working-directory: rocs

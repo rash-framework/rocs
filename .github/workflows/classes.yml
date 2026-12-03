@@ -1,0 +1,22 @@
+# The third-party LaTeX classes and official samples: not in git, downloaded by ../styles (pnpm classes) from each venue's latex/download.json.
+# Downloads every file again and checks its sha256, one job per venue. Weekly too: the upstream files (CTAN, CEUR-WS) change without a push here.
+name: Classes
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule: [{ cron: "0 4 * * 1" }]
+jobs:
+  sha256:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        venue: [acm-icps, acm-journal-large, springer-lncs, peerj, arxiv, ceur, oup]
+    name: ${{ matrix.venue }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: rash-framework/styles, ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node scripts/classes.ts --check ${{ matrix.venue }}

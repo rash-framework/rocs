@@ -1,4 +1,4 @@
-# Unit tests (third-party files are not in git, so their tests skip here), types, and every command once (make smoke).
+# Unit tests, types, and every command once (make smoke). make build downloads the third-party classes and samples (../styles: pnpm classes).
 name: CI
 on: [push, pull_request, workflow_dispatch]
 jobs:

@@ -13,5 +13,5 @@ for m in sorted(STYLES.glob("venues/*/latex/venue.json")):
         sys.exit(1)
 missing = [(f, s) for f, s in required if not f.is_file()]
 for f, s in missing:
-    print(f"missing {f}\n  get it as described in {s}", file=sys.stderr)
+    print(f"missing {f}\n  " + (f"make build CLASSES={f.parent.parent.parent.name} (see {s})" if STYLES in f.parents else f"get it as described in {s}"), file=sys.stderr)
 sys.exit(1 if missing else 0)

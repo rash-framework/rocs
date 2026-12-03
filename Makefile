@@ -1,4 +1,4 @@
-# make build                  the Python venv (.venv), the Node packages and ../styles (its dist/ CSS); `make setup` is the same without ../styles
+# make build                  the Python venv (.venv), the Node packages and ../styles (its dist/ CSS and the third-party LaTeX classes and samples, downloaded and sha256-checked); CLASSES="ceur oup" for only those (default: all); `make setup` is the same without ../styles
 # make convert FILE=x.html     RASH -> LaTeX on stdout; STYLE=lncs|icps|acm-j-l|peerj, ENGINE=ts (then STYLE=rash|amsart|arxiv|cambridge|ceur|oup), OUT=dir (adds the class files)
 # make pdf FILE=x.html         RASH -> PDF in the style's CSS (TypeScript part, Paged.js); STYLE=rash, OUT=out, CHROMIUM=/path/to/chromium
 # make check FILE=x.html       validate against the RASH grammar
@@ -31,7 +31,7 @@ $(PYTEST): requirements.txt requirements-dev.txt
 setup: $(PYTEST) node_modules
 
 build: setup
-	cd ../styles && corepack pnpm install && corepack pnpm build
+	cd ../styles && corepack pnpm install && corepack pnpm build && corepack pnpm classes $(CLASSES)
 
 convert: $(PYTEST)
 	$(ROCS) convert $(FILE) $(if $(STYLE),--style $(STYLE)) $(if $(ENGINE),--engine $(ENGINE)) $(if $(OUT),-o $(OUT))

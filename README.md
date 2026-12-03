@@ -2,7 +2,7 @@
 
 # ROCS: the RASH conversion toolkit
 
-[![CI](https://github.com/rash-framework/rocs/actions/workflows/ci.yml/badge.svg)](https://github.com/rash-framework/rocs/actions/workflows/ci.yml) [![Compatibility](https://github.com/rash-framework/rocs/actions/workflows/compat.yml/badge.svg)](https://github.com/rash-framework/rocs/actions/workflows/compat.yml)
+[![CI](https://github.com/rash-framework/rocs/actions/workflows/ci.yml/badge.svg)](https://github.com/rash-framework/rocs/actions/workflows/ci.yml) [![Compatibility](https://github.com/rash-framework/rocs/actions/workflows/compat.yml/badge.svg)](https://github.com/rash-framework/rocs/actions/workflows/compat.yml) [![Classes](https://github.com/rash-framework/rocs/actions/workflows/classes.yml/badge.svg)](https://github.com/rash-framework/rocs/actions/workflows/classes.yml)
 
 Sample papers that compile, per style ([table](COMPATIBILITY.md)): ![lncs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22lncs%22%5D&label=lncs) ![icps](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22icps%22%5D&label=icps) ![acm-j-l](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22acm-j-l%22%5D&label=acm-j-l) ![peerj](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22peerj%22%5D&label=peerj) ![ts-rash](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22ts-rash%22%5D&label=ts-rash) ![ts-arxiv](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22ts-arxiv%22%5D&label=ts-arxiv) ![ts-amsart](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22ts-amsart%22%5D&label=ts-amsart) ![ts-cambridge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22ts-cambridge%22%5D&label=ts-cambridge) ![ts-ceur](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22ts-ceur%22%5D&label=ts-ceur) ![ts-oup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frash-framework%2Frocs%2Fmaster%2Fcompat.json&query=%24%5B%22ts-oup%22%5D&label=ts-oup)
 
@@ -198,19 +198,9 @@ Reading them together: content (`*_word_recall`, `lines_matched`, `cer`), readin
    (cd rocs && make setup)
    ```
    Check out the same branch in both when the work spans them.
-3. **Third-party LaTeX classes and samples**: not in git (copyright), required by the tests and the scorer. `make check-third-party` lists what is missing and points to each `SOURCE.txt`:
-   - `styles/venues/arxiv/latex/class/PRIMEarxiv.sty`, `styles/venues/arxiv/latex/sample/`: PRIME AI arXiv template (`styles/venues/arxiv/latex/SOURCE.txt`)
-   - `styles/venues/ceur/latex/class/`, `styles/venues/ceur/latex/sample/`, `rocs/data/classes/ceurart/`: CEUR-WS `CEURART.zip`
-   - `styles/venues/oup/latex/class/`, `styles/venues/oup/latex/sample/`, `rocs/data/classes/oup/`: OUP authoring template
+3. **Third-party LaTeX classes and samples**: not in git (copyright), required by the tests and the scorer. `make build` downloads them into `../styles/venues/*/latex/{class,sample}/` and checks each file's sha256 (the list is each venue's `latex/download.json`; `CLASSES="ceur oup" make build` for only those). `make check-third-party` lists what is still missing. Not downloaded, carry them from a machine that has them:
+   - `rocs/data/classes/ceurart/`, `rocs/data/classes/oup/`
    - `rocs/tests/chr-sample.html`: RASH of the Cambridge CHR sample
-
-   Download sources are not all recorded, so the simplest way is to carry them from a machine that has them:
-   ```sh
-   # on the old machine, in the folder holding rocs/ and styles/
-   tar czf writ-third-party.tgz styles/venues/*/latex/class styles/venues/*/latex/sample rocs/data/classes rocs/tests/chr-sample.html
-   # on the new one, same folder
-   tar xzf writ-third-party.tgz
-   ```
 4. **Container** (LaTeX, Chromium, fonts; the scorer runs only in it): `cd rocs && make eval-build`
 5. **Corpus**: `make corpus-fetch`, then `make corpus ARGS=arxiv`. Check `make test` passes too.
 

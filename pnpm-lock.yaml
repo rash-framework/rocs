@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@rash-framework/styles':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       linkedom:
         specifier: 0.18.15
         version: 0.18.15
@@ -234,8 +234,8 @@ packages:
       yauzl:
         optional: true
 
-  '@rash-framework/styles@0.1.0':
-    resolution: {integrity: sha512-ioOVLX6+sxDSrUhzaXVVdYCp/QplgH59YPXnaQz4T+2118fGd0heY6jEzAaFTrDJgfj9Il686qSqESH+bJYGQg==}
+  '@rash-framework/styles@0.1.1':
+    resolution: {integrity: sha512-pdvysAB9uZkx4L3HHM8NyBDYuC+jkLyr1wGN50QwjMAEiNqrH+GF/IA5hnMxty7WaOB1mFElRohy1hhEQhRbOQ==}
 
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
@@ -624,7 +624,7 @@ snapshots:
       modern-tar: 0.8.7
       yargs: 18.2.0
 
-  '@rash-framework/styles@0.1.0': {}
+  '@rash-framework/styles@0.1.1': {}
 
   '@types/node@26.6.11':
     dependencies:

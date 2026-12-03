@@ -1,6 +1,6 @@
 """Create a new style folder in the styles package, ready for the tex-to-exporter loop.
    python3 evaluation/new_style.py <id> "<Name>" [--root <path to the styles package>]      (or: make new-style ID=<id> NAME="<Name>")
-Writes venues/<id>/{style.css,index.ts} and venues/<id>/latex/{venue.json,export.xsl,SOURCE.txt}, registers it in core/index.ts and gitignores its third-party folders.
+Writes venues/<id>/{style.css,index.ts} and venues/<id>/latex/{venue.json,export.xsl,SOURCE.txt}, registers it in core/index.ts (its class/ and sample/ are already gitignored by the styles' general rules).
    style.css is written in bare RASH selectors; index.ts binds it to the paper box with scoped() (see the style-from-tex skill)."""
 import re, sys
 from pathlib import Path
@@ -60,12 +60,10 @@ s, n = re.subn(r"(STYLES = \{ )([^}]*)( \})", lambda m: f"{m[1]}{m[2]}, {sid}{m[
 if n != 1:
     sys.exit("could not find `STYLES = { ... }` in core/index.ts: register the style by hand")
 index.write_text(s)
-with open(root / ".gitignore", "a") as g:
-    g.write(f"# {name}: third-party class and sample (see venues/{sid}/latex/SOURCE.txt)\nvenues/{sid}/latex/class/*\nvenues/{sid}/latex/sample/\n")
 
 print(f"""created {d}
 next:
-  1. put the class and the sample in {lx}/class/ and sample/ (see SOURCE.txt) and name the sample in venue.json
+  1. list the class and sample files in {lx}/download.json (url, sha256; see the other venues), run (cd {root} && pnpm classes {sid}), name the sample in venue.json, and add {sid} to rocs/.github/workflows/classes.yml
   2. venues/{sid}/latex/export.xsl is a generic front matter for \\documentclass{{{cls}}}: adjust it to the class's own commands (found by folder name, no registry)
   3. venue.json: set "engine" (xelatex, lualatex), "fonts" and the "tex" block (see compiler/evaluation/venues.py); extend compiler/evaluation/corpus/tex2rash.py only for body constructs the sample uses
   4. (cd {root} && pnpm build)  then  make eval ARGS={sid}  and follow the style-from-tex skill""")
