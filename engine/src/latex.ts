@@ -42,6 +42,9 @@ const LONGER = "\\enlargethispage{10\\baselineskip}";
 const BREAKS: Record<string, string> = { line: "\\linebreak ", page: `\\pagebreak ${LONGER}`, pageline: `\\pagebreak\\linebreak ${LONGER}` };
 const LEVELS = ["section", "subsection", "subsubsection", "paragraph"];
 
+/** The packages a body needs beyond its preamble: each as "\n\\usepackage...". */
+export const bodyPackages = (body: string) => `${body.includes("\\sout{") ? "\n\\usepackage[normalem]{ulem}" : ""}${body.includes("\\begin{tabularx}") ? "\n\\usepackage{tabularx}" : ""}`;
+
 // Preambles for each paper template. amsart puts the abstract before \maketitle; arxiv needs arxiv.sty
 // (from the Overleaf "arXiv template") next to the .tex file.
 export const TEMPLATES = {
@@ -56,7 +59,7 @@ export const TEMPLATES = {
 \\evensidemargin= .9cm
 \\oddsidemargin= .9cm
 \\usepackage{amssymb,amsthm,amsmath}
-\\usepackage{xcolor,paralist,hyperref,titlesec,fancyhdr,etoolbox}
+\\usepackage{xcolor,paralist,hyperref,fancyhdr,etoolbox}
 \\newtheorem{theorem}{Theorem}[]
 \\newtheorem{definition}[theorem]{Definition}
 \\newtheorem{example}[theorem]{Example}
@@ -305,7 +308,7 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
   // Neighbouring citations separated only by a comma are one \cite{a,b}, which numbers compress to [1, 2];
   const merge = (t: string) => { for (let p = ""; p !== t;) { p = t; t = t.replace(/\\(cite[pt]?)\{([^{}]*)\}, \\\1\{([^{}]*)\}/g, "\\$1{$2,$3}"); } return t.replace(/\n\n(\\begin\{equation\}|\\\[)/g, "\n$1"); }; // and a display after a blank line would open an empty paragraph first
   const body = merge(rest.map((n, i) => (i === firstBack ? "\\begin{Backmatter}\n\n" : "") + (tagOf(n) === "p" ? block(n, 0) : section(n, 0))).join("") + (firstBack < 0 ? "" : "\\end{Backmatter}\n\n"));
-  return `${T.preamble}${body.includes("\\sout{") ? "\n\\usepackage[normalem]{ulem}" : ""}${body.includes("\\begin{tabularx}") ? "\n\\usepackage{tabularx}" : ""}
+  return `${T.preamble}${bodyPackages(body)}
 \\title{${tex(meta.title)}${meta.subtitle ? ` \\\\ \\large ${tex(meta.subtitle)}` : ""}${titleNote}}
 ${!authors ? "" : "and" in T ? `\\author{${authors}}\n` : authors + "\n"}\\begin{document}
 ${abstract}${T.abstractFirst ? keywords : ""}\\maketitle

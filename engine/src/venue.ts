@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHTML } from "linkedom";
 import { Xslt, XmlParser } from "xslt-processor";
-import { toLaTeX, tex as escapeTex, TEMPLATES } from "./latex.ts";
+import { toLaTeX, tex as escapeTex, TEMPLATES, bodyPackages } from "./latex.ts";
 
 /** The installed @rash-framework/styles package. */
 export const styles = dirname(fileURLToPath(import.meta.resolve("@rash-framework/styles/package.json")));
@@ -29,9 +29,10 @@ export async function toLaTeXVenue(html: string, venue: Venue): Promise<string> 
   // The stylesheet copies head values as they are: escaping per character in XSLT is too slow for a long string, so it is done here.
   const text = (v: string) => escapeTex(parseHTML(`<p>${v}</p>`).document.querySelector("p")!.textContent ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const xml = html.replace(/ xmlns="[^"]*"/, "") // plain XPath names: no XHTML namespace to bind
-    .replace(/(<meta\b[^>]*?\scontent=")([^"]*)"/g, (_, a, v) => `${a}${text(v)}"`).replace(/(<title>)([^<]*)/, (_, a, v) => a + text(v));
-  return new Xslt({ escape: false, parameters: [{ name: "abstract", value: abstract }, { name: "body", value: body.replace(/^\n+/, "") }] })
+    .replace(/(<meta\b[^>]*?\scontent=")([^"]*)"/g, (_, a, v) => `${a}${text(v)}"`).replace(/(<title\b[^>]*>)([^<]*)/, (_, a, v) => a + text(v));
+  const out = await new Xslt({ escape: false, parameters: [{ name: "abstract", value: abstract }, { name: "body", value: body.replace(/^\n+/, "") }] })
     .xsltProcess(p.xmlParse(xml), p.xmlParse(readFileSync(VENUES[venue], "utf8")));
+  return out.replace(/^(\\documentclass.*)$/m, (l) => l + bodyPackages(body)); // the venue's preamble replaces amsart's, so the body's own packages go after its class
 }
 
 /** The template a paper exports with: the one asked for, else its own `writ:style`, else rash. */
