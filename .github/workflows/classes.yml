@@ -1,9 +1,9 @@
 # The third-party LaTeX classes and official samples: not in git, downloaded by ../styles (pnpm classes) from each venue's latex/download.json.
-# Downloads every file again and checks its sha256, one job per venue. Weekly too: the upstream files (CTAN, CEUR-WS) change without a push here.
+# Downloads every file again and checks its sha256, one job per venue. Weekly, since the upstream files (CTAN, CEUR-WS) change without a push here;
+# on a push only when this file changes (CI's make build already downloads and checks them on every push).
 name: Classes
 on:
-  push:
-  pull_request:
+  push: { branches: [master], paths: [.github/workflows/classes.yml] }
   workflow_dispatch:
   schedule: [{ cron: "0 4 * * 1" }]
 jobs:

@@ -2,7 +2,7 @@
 # Weekly too, since a change in ../styles reaches this table without a push here.
 name: Compatibility
 on:
-  push:
+  push: { branches: [master] }  # and PRs, as CI
   pull_request:
   workflow_dispatch:
   schedule: [{ cron: "0 4 * * 1" }]

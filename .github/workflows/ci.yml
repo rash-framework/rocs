@@ -1,6 +1,9 @@
 # Unit tests, types, and every command once (make smoke). make build downloads the third-party classes and samples (../styles: pnpm classes).
 name: CI
-on: [push, pull_request, workflow_dispatch]
+on:  # master and PRs only: a branch push with an open PR would otherwise run twice
+  push: { branches: [master] }
+  pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
