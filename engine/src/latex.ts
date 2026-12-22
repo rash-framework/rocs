@@ -94,6 +94,9 @@ const SUBTITLE = " -- "; // RASH puts the subtitle in <title>, after this separa
 const collapse = (s: string) => s.replace(/\s+/g, " ");
 const tagOf = (n: Node) => (n.nodeType === 1 ? (n as Element).localName.toLowerCase() : "");
 const kids = (e: Element) => [...e.children];
+// Where the browser's page spread the glue above a block (layoutTeX: data-v-<kind> on the block's first word, pt): a rigid kern, in vertical mode before the block.
+// A kern, not \vspace: \lastskip stays 0, so the \addvspace of a heading or list after it still adds its whole skip.
+const kern = (e: Element, kind: string, par = "") => { const v = Number(e.querySelector("span[data-w]")?.getAttribute(`data-v-${kind}`) ?? NaN); return Number.isFinite(v) ? `${par}\\kern${v}pt\\relax\n` : ""; };
 
 type Author = { name: string; email: string; affiliations: string[]; affIds: string; corresponding: boolean };
 
@@ -179,15 +182,15 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
     switch (tagOf(e)) {
       case "p": {
         if (e.getAttribute("role") === "math") return display(e);
-        const t = inline(e).trim();
+        const t = (e.closest("li") ? "" : kern(e, "p")) + inline(e).trim(); // in an item LaTeX is in a paragraph already: the item takes it (li)
         return /(?:^|;)\s*text-align:\s*center/.test(e.getAttribute("style") ?? "") ? `\\begin{center}\n${t}\n\\end{center}\n\n` : t + "\n\n";
       }
       case "div": return e.classList.contains("display_formula") ? display(e) : "";
-      case "blockquote": return `\\begin{quote}\n${blocks(e, depth)}\\end{quote}\n\n`;
+      case "blockquote": return `${kern(e, "b")}\\begin{quote}\n${blocks(e, depth)}\\end{quote}\n\n`;
       case "pre": return `\\begin{verbatim}\n${verb(e.textContent ?? "")}\n\\end{verbatim}\n\n`;
       case "ul": case "ol": {
         const env = tagOf(e) === "ul" ? "itemize" : "enumerate";
-        return `\\begin{${env}}\n${kids(e).filter((li) => tagOf(li) === "li").map((li) => `  \\item ${blocks(li, depth).trim()}\n`).join("")}\\end{${env}}\n\n`;
+        return `${kern(e, "b")}\\begin{${env}}\n${kids(e).filter((li) => tagOf(li) === "li").map((li) => `  ${kern(li, "li", "\\par")}\\item ${blocks(li, depth).trim()}\n`).join("")}\\end{${env}}\n\n`;
       }
       case "hr": return "\\noindent\\rule{\\linewidth}{0.4pt}\n\n";
       case "figure": return e.hasAttribute("data-at") && placed(e) ? "" : figure(e); // a float Paged.js placed is written where it went
@@ -253,7 +256,7 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
     if (role === "doc-acknowledgements" || UNNUMBERED.has(id)) return `${brk}\\section*{${title}}\n\n${body()}`;
     if (role === "doc-bibliography") {
       const items = [...e.querySelectorAll("li")].filter((li) => !li.parentElement?.closest("li"))
-        .map((li) => { const at = li.getAttribute("id") ?? "", label = opts.natbib && labels.get(at); return `\\bibitem${label ? `[${tex(label)}]` : ""}{${keys.get(at) ?? texId(at || "ref")}} ${inline(lead(li)).trim()}\n`; }).join("");
+        .map((li) => { const at = li.getAttribute("id") ?? "", label = opts.natbib && labels.get(at); return `${kern(li, "li", "\\par")}\\bibitem${label ? `[${tex(label)}]` : ""}{${keys.get(at) ?? texId(at || "ref")}} ${inline(lead(li)).trim()}\n`; }).join("");
       return `\\begin{thebibliography}{99}\n${items}\\end{thebibliography}\n\n`;
     }
     const label = e.getAttribute("id") ? `\\label{${texId(e.getAttribute("id")!)}}` : "";
@@ -261,7 +264,9 @@ export function toLaTeX(html: string, template: Template = "rash", opts: Options
     // Paged.js began a page with this heading (its first paragraph does): the break goes before the heading, which LaTeX would leave alone on a page
     const w = e.querySelector("p, li, pre, table, figure, blockquote")?.querySelector("span[data-w]"), turn = /^page(line)?$/.test(w?.getAttribute("data-brk") ?? "") && w === e.querySelector("span[data-w]");
     if (turn) w!.removeAttribute("data-brk");
-    return `${turn ? `\\pagebreak ${LONGER}\n` : ""}${brk}${app}\\${LEVELS[Math.min(depth, 3)]}{${title}}${label}\n\n${body()}`;
+    // a heading that opens its parent section: the parent's heading writes the kern of both (pdf.ts pagedLayout sums them on the same word)
+    const hk = e.parentElement?.closest("section")?.querySelector("span[data-w]") === e.querySelector("span[data-w]") ? "" : kern(e, "h");
+    return `${turn ? `\\pagebreak ${LONGER}\n` : ""}${brk}${app}${hk}\\${LEVELS[Math.min(depth, 3)]}{${title}}${label}\n\n${body()}`;
   };
 
   // ---- head: title, keywords and the byline, tied together by RDFa `about` ----

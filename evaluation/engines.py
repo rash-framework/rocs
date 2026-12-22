@@ -4,14 +4,15 @@
   ts     our compiler (the compiler package, engine ts): RASH -> LaTeX, then latexmk
   rocs   the 2017 RASH XSLT (the compiler package, engine rocs): RASH -> LaTeX, then latexmk
   paged  the browser emulation (engine/cli.ts pdf): RASH -> HTML + the style's CSS -> Paged.js -> PDF, no LaTeX
+  layout paged's other output, <name>.tex (LaTeX told paged's line, page and float breaks), compiled: measured against paged, not ref
 
-The three LaTeX routes share one Template Method (Latex.build): write the .tex, run latexmk, keep the log only when it fails.
+The LaTeX routes share one Template Method (Latex.build): write the .tex, run latexmk, keep the log only when it fails.
 """
 import os
 import re
 import subprocess
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from rocs.engines import latex
@@ -117,6 +118,20 @@ class Paged(Engine):
         return Build(True, job.pdf)
 
 
+class Layout(Latex):
+    role = "layout"
+
+    def build(self, job: Job) -> Build:  # its images are next to paged's .tex
+        return super().build(replace(job, search=(self._paged(job).parent, *job.search)))
+
+    def tex(self, job: Job) -> str:
+        return self._paged(job).read_text()
+
+    @staticmethod
+    def _paged(job: Job) -> Path:
+        return job.out.parent / "paged" / f"{job.name.removesuffix('.layout')}.paged.tex"
+
+
 def node(script: str, *args: str, stdin: str | None = None) -> str:
     r = subprocess.run(["node", script, *args], cwd=ROOT, input=stdin, capture_output=True, text=True)
     if r.returncode:
@@ -124,4 +139,4 @@ def node(script: str, *args: str, stdin: str | None = None) -> str:
     return r.stdout
 
 
-ENGINES: dict[str, Engine] = {e.role: e for e in (Reference(), Ts(), Rocs(), Paged())}
+ENGINES: dict[str, Engine] = {e.role: e for e in (Reference(), Ts(), Rocs(), Paged(), Layout())}

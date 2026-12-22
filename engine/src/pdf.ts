@@ -295,15 +295,17 @@ const flushBottom = () => {
       .filter(([e, s, k]) => (s > 0 || k > 0) && e.getBoundingClientRect().top - top > 1); // glue at the top of a page is discarded
     // a container's glue is its children's too: padding both would count it twice
     const glue = all.filter(([e]) => !all.some(([f]) => f !== e && e.contains(f)));
-    const add = (e: HTMLElement, d: number) => { e.style.paddingTop = `${parseFloat(getComputedStyle(e).paddingTop) + d}px`; };
+    const added = new Map<HTMLElement, number>();
+    const add = (e: HTMLElement, d: number) => { e.style.paddingTop = `${parseFloat(getComputedStyle(e).paddingTop) + d}px`; added.set(e, (added.get(e) ?? 0) + d); };
     const shrunk = glue.reduce((a, [, , k]) => a + k, 0), back = Math.max(0, Math.min(gap, shrunk));
     if (back) { glue.forEach(([e, , k]) => k && add(e, back * k / shrunk)); gap -= back; }
     // a page before a forced break is left as it is (a float page too, and the page before floats that open one); a page that ends in bottom floats is filled (data-float-break)
-    if (pi === pages.length - 1 || pages[pi + 1].querySelector("[data-break-before=page]:not([data-float-break])") || content.querySelector("[data-float-page]")) return;
+    const fill = !(pi === pages.length - 1 || pages[pi + 1].querySelector("[data-break-before=page]:not([data-float-break])") || content.querySelector("[data-float-page]"));
     const total = glue.reduce((a, [, s]) => a + s, 0);
-    if (gap <= 0 || !total) return;
     // shortcut: no ratio cap, so a page with little glue and a big gap spreads it all (TeX would call it underfull and still stretch); cap it if pages look loose
-    glue.forEach(([e, s]) => s && add(e, gap * s / total));
+    if (fill && gap > 0 && total) glue.forEach(([e, s]) => s && add(e, gap * s / total));
+    // layoutTeX keeps LaTeX's glue natural (\raggedbottom): the glue's distance from natural (px; minus the shrink the style took off) goes there as a rigid kern
+    glue.forEach(([e, , k]) => { const d = (added.get(e) ?? 0) - k; if (Math.abs(d) > 0.01) e.dataset.vs = String(d); });
   });
 };
 
@@ -428,7 +430,16 @@ export const pagedLayout = () => {
     else if (r.top >= q.bottom - 1) at[k] = [q.first, "b!"];
     else at[k] = [ws.find((w) => pg(w) === p && f.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)?.dataset.w ?? q.first, "H"];
   }
-  return { brk, at, hy };
+  // flushBottom's kerns (data-vs, px -> pt), at the first word of the block LaTeX writes them before: a heading has no words, so the next one (latex.ts section)
+  const vs: Record<string, Record<string, number>> = {};
+  for (const e of document.querySelectorAll<HTMLElement>("[data-vs]")) {
+    const t = e.localName, kind = /^h[1-6]$/.test(t) ? "h" : t === "p" || t === "li" ? t : /^(ul|ol|blockquote)$/.test(t) ? "b" : null; // floats keep LaTeX's own spacing
+    const w = kind === "h" ? ws.find((x) => e.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) : e.querySelector<HTMLElement>("span[data-w]");
+    if (!kind || !w) continue;
+    const o = (vs[w.dataset.w!] ??= {}); // two headings, one under the other, share the word: summed, latex.ts writes it before the outer one
+    o[kind] = Math.round(((o[kind] ?? 0) + parseFloat(e.dataset.vs!) * 0.75) * 100) / 100;
+  }
+  return { brk, at, hy, vs };
 };
 // Lets LaTeX follow the forced breaks: any line may stretch, floats may fill a page, a page may run long (latex.ts BREAKS); [H] needs float. \rocsw/\rocsf are no-ops unless MARKS defines them.
 export const LAYOUT = `\\usepackage{float}\\usepackage{xurl}\\tolerance=10000\\hbadness=10000\\renewcommand{\\topfraction}{1}\\renewcommand{\\bottomfraction}{1}\\renewcommand{\\textfraction}{0}\\renewcommand{\\floatpagefraction}{0.01}
@@ -437,7 +448,11 @@ export const LAYOUT = `\\usepackage{float}\\usepackage{xurl}\\tolerance=10000\\h
 /** LaTeX that breaks lines and pages, and places floats, where Paged.js did (pagedLayout on the marked paper): the browser's layout is the master. */
 export async function layoutTeX(marked: string, lay: ReturnType<typeof pagedLayout>, id: string): Promise<string> {
   const doc = parseHTML(marked).document;
-  for (const w of doc.querySelectorAll("span[data-w]")) { const b = lay.brk[w.getAttribute("data-w")!]; if (b) w.setAttribute("data-brk", b); }
+  for (const w of doc.querySelectorAll("span[data-w]")) {
+    const k = w.getAttribute("data-w")!, b = lay.brk[k];
+    if (b) w.setAttribute("data-brk", b);
+    for (const [kind, pt] of Object.entries(lay.vs?.[k] ?? {})) w.setAttribute(`data-v-${kind}`, String(pt)); // latex.ts kern
+  }
   for (const w of doc.querySelectorAll("span[data-w]")) { // a word broken with a hyphen: the break goes inside it (latex.ts data-h)
     const h = lay.hy?.[w.getAttribute("data-w")!], t = w.nextSibling;
     if (!h || t?.nodeType !== 3 || !h[0] || !t.textContent!.startsWith(h[0]) || /^\s/.test(t.textContent!.slice(h[0].length))) continue;

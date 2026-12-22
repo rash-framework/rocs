@@ -84,9 +84,10 @@ def sample(only: str | None = None, arg: str | None = None) -> None:
     stem = lambda p: Path(p).name.removesuffix(".html").removesuffix(".tex")
     filt = (stem(vs[only].sample) if only in vs else "chr-sample") if only and not arg else "" if arg == "all" else arg
     templates = dict.fromkeys([*COMPILERS["ts"].templates(), *vs])
-    jobs = [("ts", t) for t in templates] + [("rocs", t) for t in COMPILERS["rocs"].templates()] + [("ref", t) for t in vs] + [("paged", t) for t in vs]
+    jobs = [("ts", t) for t in templates] + [("rocs", t) for t in COMPILERS["rocs"].templates()] + [("ref", t) for t in vs] + [("paged", t) for t in vs] + [("layout", t) for t in vs]
     jobs = sorted([(c, t) for c, t in jobs if (not only or t == only) and t not in missing], key=lambda j: j[0] != "ref")  # reference first
     refs: dict[str, Measured] = {}
+    pageds: dict[tuple[str, str], Measured] = {}  # layout is measured against the paged PDF of the same paper
     rows = [SAMPLE_COLUMNS]
     for c, t in jobs:
         v = vs.get(t)
@@ -96,12 +97,15 @@ def sample(only: str | None = None, arg: str | None = None) -> None:
             try:
                 build = _sample_build(c, t, v, ROOT / p, out, name, search)
                 row = f"{js(build.ok)},{build.pages or ''},{build.undefined_refs},"
-                if build.ok and v and (c == "ref" or t in refs):
+                against = pageds.get((t, p)) if c == "layout" else refs.get(t)
+                if build.ok and v and (c == "ref" or against):
                     m = measure(build.pdf)
                     if c == "ref":
-                        refs[t] = m
-                    rep = versus(build.pdf, m, refs[t])
-                    rep |= {"fingerprint": m.fp, "reference": refs[t].fp, "formulas": formulas(c, ROOT / p, out, name)}
+                        refs[t] = against = m
+                    if c == "paged":
+                        pageds[t, p] = m
+                    rep = versus(build.pdf, m, against)
+                    rep |= {"fingerprint": m.fp, "reference": against.fp, "formulas": formulas(c, ROOT / p, out, name)}
                     (out / f"{name}.report.json").write_text(json.dumps(jsonable(rep), indent=2))
                     log(f"  pixel diff by page: {' '.join(rep['pixel_diff_by_page'])}")
                     log(f"  {name}: {', '.join(('ok  ' if ok else 'FAIL') + ' ' + k for k, ok in rep['checks'].items())}")
